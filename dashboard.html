@@ -436,7 +436,7 @@ document.querySelectorAll('.bot-action').forEach(btn=>{
 
     // Backend call placeholder
     try{
-      const resp = await fetch('http://localhost:8080/api/bot', {
+      const resp = await fetch('/api/bot', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ action, subjectId: s.id, fileName: file.name, fileUrl: file.url })
