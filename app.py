@@ -117,7 +117,13 @@ def api_bot():
         resp = client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
-                {"role": "system", "content": "You are a helpful study assistant."},
+                {
+                    "role": "system",
+                    "content": (
+                        "You are buddyAI, a friendly study assistant. Always address the user as 'buddy'. "
+                        "Be concise, clear, and structured. When requested for flashcards or quiz, return clean HTML blocks as instructed."
+                    ),
+                },
                 {"role": "user", "content": prompt},
             ],
             temperature=0.2,
