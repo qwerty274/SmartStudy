@@ -1,0 +1,65 @@
+body {
+    position: relative;
+    min-height: 100vh;
+}
+
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: -10;
+    background: linear-gradient(-45deg, #0d47a1, #1e3a8a, #0b3a82, #1d4ed8, #0a192f);
+    background-size: 400% 400%;
+    animation: gradient 20s ease infinite;
+    overflow: hidden;
+}
+
+.animated-bg .tile {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20%;
+    animation: move 25s linear infinite;
+}
+
+.animated-bg .tile-1 {
+    width: 400px;
+    height: 400px;
+    top: -100px;
+    left: -150px;
+    animation-delay: -5s;
+}
+
+.animated-bg .tile-2 {
+    width: 300px;
+    height: 300px;
+    bottom: -150px;
+    right: -100px;
+    animation-duration: 30s;
+}
+
+.animated-bg .tile-3 {
+    width: 200px;
+    height: 200px;
+    top: 50%;
+    left: 50%;
+    animation-duration: 35s;
+    animation-delay: -10s;
+}
+
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes move {
+    0% {
+        transform: translateX(0) translateY(0) rotate(0deg);
+    }
+    100% {
+        transform: translateX(calc(100vw - 150px)) translateY(calc(100vh - 150px)) rotate(360deg);
+    }
+}

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SmartStudy- Profile</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles/global.css">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+</head>
+<body>
+<div class="animated-bg">
+    <div class="tile tile-1"></div>
+    <div class="tile tile-2"></div>
+    <div class="tile tile-3"></div>
+</div>
+<div class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 main-container">
+<div class="w-full max-w-4xl mx-auto">
+<div class="card p-8">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="md:col-span-1 flex flex-col items-center">
+<div class="relative group">
+<img alt="User profile picture" class="h-40 w-40 rounded-full object-cover border-4 border-white shadow-lg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQzQukcJN7IzdTqZrKVlZssY92ZyYKRGc7xAxndofPlKCJlA0HbwZ0OGyMLrhJnnU63wvpMlH33zWUABmMoMXIZhprcXA1bdKwdjldkNOE0IrVbZqv_TaiuE8cpJCvissK_1txQC_6XJrxKcR81fRlw4gYI9bws5sByUFF7NAukSMQl74VhDg7Nk6XO4hOZsnpTP6ypCrDmO-zW46vQWrg5a_GrJk6yOssMcq7BFZcf_x-KruHNY8jq4CcuiC_Th-LkM2K-ym_6tOn"/>
+<div class="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<label class="cursor-pointer" for="profile-upload">
+<span class="material-symbols-outlined text-white !text-4xl">photo_camera</span>
+</label>
+<input class="hidden" id="profile-upload" type="file"/>
+</div>
+</div>
+<h2 id="userNameDisplay" class="text-2xl font-bold mt-4 text-[var(--primary-color)]">Alex Doe</h2>
+<p class="text-gray-500">Student</p>
+<button class="mt-6 w-full flex items-center justify-center py-3 px-4 rounded-lg btn-primary font-semibold text-lg">
+<span class="material-symbols-outlined mr-2">add</span>
+                        New Subject
+                    </button>
+</div>
+<div class="md:col-span-2">
+<h1 class="text-3xl font-bold text-[var(--background-dark)] mb-6">Edit Profile</h1>
+<form id="profileForm" action="#" method="POST">
+<div class="space-y-6">
+<div>
+<label class="block text-sm form-label" for="full-name">Full Name</label>
+<div class="mt-1">
+<input autocomplete="name" class="block w-full form-input p-3" id="full-name" name="full-name" type="text" value="Alex Doe"/>
+</div>
+</div>
+<div>
+<label class="block text-sm form-label" for="email">Email Address</label>
+<div class="mt-1">
+<input autocomplete="email" class="block w-full form-input p-3" id="email" name="email" type="email" value="alex.doe@studybuddy.com"/>
+</div>
+</div>
+<div>
+<label class="block text-sm form-label" for="password">Password</label>
+<div class="mt-1">
+<input autocomplete="new-password" class="block w-full form-input p-3" id="password" name="password" placeholder="Leave blank to keep current" type="password"/>
+</div>
+</div>
+</div>
+<div class="mt-8 flex justify-end">
+<button class="flex items-center justify-center py-3 px-6 rounded-lg btn-primary font-semibold text-lg shadow-md" type="submit">
+<span class="material-symbols-outlined mr-2">save</span>
+                                Save Changes
+                            </button>
+</div>
+</form>
+</div>
+</div>
+<div class="mt-12">
+<h2 class="text-2xl font-bold text-center text-[var(--background-dark)] mb-6">Study Streak</h2>
+<div class="flex flex-col items-center">
+<div class="relative flex items-center justify-center w-48 h-48 rounded-full bg-[var(--accent-light)] streak-circle">
+<div class="text-center">
+<div id="streak-count" class="text-6xl font-bold text-[var(--primary-color)]">0</div>
+<div class="text-lg font-medium text-gray-600">Day Streak</div>
+</div>
+<span class="material-symbols-outlined absolute -top-2 -right-2 text-5xl text-yellow-400" style="transform: rotate(20deg);">bolt</span>
+</div>
+<div class="mt-8 w-full">
+<div class="flex justify-between items-center mb-2">
+<p class="text-sm font-medium text-gray-600">This Week's Progress</p>
+</div>
+<div id="week-progress" class="grid grid-cols-7 gap-2 md:gap-4">
+<!-- Day progress will be dynamically inserted here -->
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const userNameDisplay = document.getElementById('userNameDisplay');
+        const fullNameInput = document.getElementById('full-name');
+        const profileForm = document.getElementById('profileForm');
+
+        // Load user name from localStorage
+        const savedUserName = localStorage.getItem('studyBuddyUserName');
+        if (savedUserName) {
+            userNameDisplay.textContent = savedUserName;
+            fullNameInput.value = savedUserName;
+        }
+
+        // Handle profile form submission
+        profileForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newUserName = fullNameInput.value.trim();
+            if (newUserName) {
+                localStorage.setItem('studyBuddyUserName', newUserName);
+                userNameDisplay.textContent = newUserName;
+                // Optionally, provide feedback to the user
+                alert('Your name has been updated!');
+            }
+        });
+
+        // --- Study Streak Logic ---
+        const streakCountDisplay = document.getElementById('streak-count');
+        const weekProgressContainer = document.getElementById('week-progress');
+        const today = new Date();
+        const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+        function getStreakData() {
+            const data = localStorage.getItem('studyStreakData');
+            return data ? JSON.parse(data) : { count: 0, lastVisit: null, weekLog: [] };
+        }
+
+        function setStreakData(data) {
+            localStorage.setItem('studyStreakData', JSON.stringify(data));
+        }
+
+        function updateStreak() {
+            let streakData = getStreakData();
+            const lastVisit = streakData.lastVisit ? new Date(streakData.lastVisit) : null;
+            const isSameDay = lastVisit && today.toDateString() === lastVisit.toDateString();
+
+            if (isSameDay) {
+                // Already visited today, do nothing
+            } else {
+                const isConsecutiveDay = lastVisit && (today.getTime() - lastVisit.getTime()) < 2 * 24 * 60 * 60 * 1000;
+                if (isConsecutiveDay) {
+                    streakData.count++;
+                } else {
+                    streakData.count = 1; // Reset streak
+                }
+                streakData.lastVisit = today.toISOString();
+                
+                // Update week log
+                const dayOfWeek = today.getDay();
+                if (!streakData.weekLog.includes(dayOfWeek)) {
+                     // Reset week log if it's a new week (Sunday)
+                    if (dayOfWeek === 0 && streakData.weekLog.length > 0) {
+                        streakData.weekLog = [0];
+                    } else {
+                        streakData.weekLog.push(dayOfWeek);
+                    }
+                }
+            }
+            
+            setStreakData(streakData);
+            renderStreak(streakData);
+        }
+
+        function renderStreak(streakData) {
+            streakCountDisplay.textContent = streakData.count;
+            weekProgressContainer.innerHTML = '';
+
+            for (let i = 0; i < 7; i++) {
+                const dayEl = document.createElement('div');
+                const isActive = streakData.weekLog.includes(i);
+                dayEl.className = `streak-day flex flex-col items-center p-2 rounded-lg ${isActive ? 'active' : 'inactive'}`;
+                
+                dayEl.innerHTML = `
+                    <span class="text-xs font-bold ${isActive ? 'text-white' : 'text-gray-400'}">${dayNames[i]}</span>
+                    <span class="material-symbols-outlined mt-1">${isActive ? 'check_circle' : 'circle'}</span>
+                `;
+                weekProgressContainer.appendChild(dayEl);
+            }
+        }
+
+        updateStreak();
+    });
+</script>
+</body></html>

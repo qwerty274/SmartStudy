@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Study-Buddy - Login / Register</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles/global.css">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style type="text/tailwindcss">
+        :root {
+            --primary-color: #0d47a1;
+            --background-light: #ffffff;
+            --background-dark: #0a192f;
+            --text-light: #1f2937;
+            --text-dark: #e5e7eb;
+            --accent-light: #e3f2fd;
+            --accent-dark: #1e3a8a;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-dark);
+            color: var(--text-dark);
+        }
+        .bg-primary {
+            background-color: var(--primary-color);
+        }
+        .text-primary {
+            color: var(--primary-color);
+        }
+        .border-primary {
+            border-color: var(--primary-color);
+        .container {
+            position: relative;
+            width: 820px;
+            max-width: 100%;
+            min-height: 520px;
+            background: var(--background-light);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 10px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        }
+        .form-container {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            transition: all 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        .sign-in-container {
+            left: 0;
+            width: 50%;
+            z-index: 2;
+        }
+        .sign-up-container {
+            left: 0;
+            width: 50%;
+            opacity: 0;
+            z-index: 1;
+        }
+        .overlay-container {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 100%;
+            overflow: hidden;
+            transition: transform 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 100;
+        }
+        .overlay {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230d47a1'/%3E%3Cpath d='M 10 10 C 20 20, 40 20, 50 10 S 70 0, 80 10 S 100 20, 100 20' fill='none' stroke='%231e3a8a' stroke-width='2'/%3E%3Cpath d='M 0 50 C 20 40, 20 60, 50 50 S 80 40, 100 50' fill='none' stroke='%231e3a8a' stroke-width='2'/%3E%3Cpath d='M 0 90 C 10 100, 30 100, 40 90 S 60 80, 70 90 S 90 100, 100 90' fill='none' stroke='%231e3a8a' stroke-width='2'/%3E%3C/svg%3E");
+            background-color: var(--primary-color);
+            background-blend-mode: overlay;
+            color: #fff;
+            position: relative;
+            left: -100%;
+            height: 100%;
+            width: 200%;
+            transform: translateX(0);
+            transition: transform 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        .overlay-panel {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 0 40px;
+            text-align: center;
+            top: 0;
+            height: 100%;
+            width: 50%;
+            transform: translateX(0);
+            transition: transform 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        .overlay-left {
+            transform: translateX(-20%);
+        }
+        .overlay-right {
+            right: 0;
+            transform: translateX(0);
+        }
+        .container.right-panel-active .sign-in-container {
+            transform: translateX(100%);
+        }
+        .container.right-panel-active .sign-up-container {
+            transform: translateX(100%);
+            opacity: 1;
+            z-index: 5;
+            animation: show 0.7s;
+        }
+        .container.right-panel-active .overlay-container {
+            transform: translateX(-100%);
+        }
+        .container.right-panel-active .overlay {
+            transform: translateX(50%);
+        }
+        .container.right-panel-active .overlay-left {
+            transform: translateX(0);
+        }
+        .container.right-panel-active .overlay-right {
+            transform: translateX(20%);
+        }
+        @keyframes show {
+            0%,
+            49.99% {
+                opacity: 0;
+                z-index: 1;
+            }
+            50%,
+            100% {
+                opacity: 1;
+                z-index: 5;
+            }
+        }
+        .ghost {
+            background-color: transparent;
+            border-color: #ffffff;
+            border-width: 2px;
+            font-weight: 700;
+        }
+        .form-container input {
+            background-color: #f3f4f6;
+            border: none;
+            padding: 14px 18px;
+            margin: 8px 0;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 1rem;
+            color: #1f2937;
+            font-family: 'Roboto', sans-serif;
+        }
+        .form-container input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+        button {
+            border-radius: 25px;
+            border: 2px solid var(--primary-color);
+            background-color: var(--primary-color);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 900;
+            padding: 14px 50px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: transform 80ms ease-in, background-color 0.3s ease, color 0.3s ease;
+            cursor: pointer;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        button.ghost {
+            background-color: transparent;
+            border-color: #ffffff;
+        }
+        button.ghost:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        button:hover {
+            background-color: var(--accent-dark);
+            border-color: var(--accent-dark);
+        }
+        .form-container h1 {
+            font-weight: 900;
+            color: var(--background-dark);
+            margin-bottom: 1.5rem;
+            font-size: 2.5rem;
+            letter-spacing: -1px;
+        }
+        .overlay-panel h1 {
+            font-weight: 900;
+            letter-spacing: -1px;
+            font-size: 2.5rem;
+        }
+        .overlay-panel p {
+            font-size: 1rem;
+            font-weight: 300;
+            line-height: 1.6;
+            letter-spacing: 0.5px;
+            margin: 20px 0 30px;
+        }
+        a {
+            color: #333;
+            font-size: 0.9rem;
+            text-decoration: none;
+            margin: 15px 0;
+            transition: color 0.3s ease;
+        }
+        a:hover {
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body class="bg-animated-gradient">
+<div class="min-h-screen flex flex-col justify-center items-center p-4">
+<div class="container" id="container">
+<div class="form-container sign-up-container">
+<form action="dashboard.html" id="signUpForm" class="bg-white flex items-center justify-center flex-col px-12 h-full text-center">
+<h1>Create Account</h1>
+<input placeholder="Name" type="text" id="userName"/>
+<input placeholder="Email" type="email"/>
+<input placeholder="Password" type="password"/>
+<button class="mt-4" type="submit">Sign Up</button>
+</form>
+</div>
+<div class="form-container sign-in-container">
+<form action="dashboard.html" id="signInForm" class="bg-white flex items-center justify-center flex-col px-12 h-full text-center">
+<h1>Sign in</h1>
+<input placeholder="Email" type="email"/>
+<input placeholder="Password" type="password"/>
+<a href="#">Forgot your password?</a>
+<button type="submit">Sign In</button>
+</form>
+</div>
+<div class="overlay-container">
+<div class="overlay">
+<div class="overlay-panel overlay-left">
+<h1>Welcome Back!</h1>
+<p>To keep connected with us please login with your personal info</p>
+<button class="ghost" id="signIn">Sign In</button>
+</div>
+<div class="overlay-panel overlay-right">
+<h1>Hello, Friend!</h1>
+<p>Enter your personal details and start your journey with us</p>
+<button class="ghost" id="signUp">Sign Up</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+        const signUpButton = document.getElementById('signUp');
+        const signInButton = document.getElementById('signIn');
+        const container = document.getElementById('container');
+        const signUpForm = document.getElementById('signUpForm');
+        const signInForm = document.getElementById('signInForm');
+        const userNameInput = document.getElementById('userName');
+
+        signUpButton.addEventListener('click', () => {
+            container.classList.add("right-panel-active");
+        });
+
+        signInButton.addEventListener('click', () => {
+            container.classList.remove("right-panel-active");
+        });
+
+        signUpForm.addEventListener('submit', (e) => {
+            const userName = userNameInput.value.trim();
+            if (userName) {
+                localStorage.setItem('studyBuddyUserName', userName);
+                localStorage.setItem('studyBuddyUserStatus', 'newUser');
+            }
+        });
+
+        signInForm.addEventListener('submit', (e) => {
+            localStorage.setItem('studyBuddyUserStatus', 'returningUser');
+        });
+    </script>
+
+</body></html>
