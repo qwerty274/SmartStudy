@@ -204,27 +204,46 @@
 </div>
 </main>
 
-<!-- StudySmart Bot Floating Widget -->
-<div id="studysmart-bot" class="fixed bottom-6 right-6 z-40">
-  <button id="bot-launcher" class="rounded-full w-14 h-14 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-lg hover:scale-105 transition flex items-center justify-center">
-    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+<!-- buddyAI Floating Widget -->
+<div id="buddyai-widget" class="fixed bottom-6 right-6 z-40">
+  <button id="bot-launcher" class="rounded-full w-14 h-14 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-lg hover:scale-105 transition flex items-center justify-center" aria-label="Open buddyAI">
+    <span class="font-extrabold text-lg">bA</span>
   </button>
   <div id="bot-panel" class="hidden mt-3 w-[22rem] sm:w-[26rem] bg-white dark:bg-[#111827] rounded-xl shadow-2xl p-4">
     <div class="flex items-center justify-between mb-2">
-      <h4 class="font-bold text-slate-900 dark:text-white">StudySmart Bot</h4>
-      <button id="bot-close" class="text-slate-500 hover:text-slate-700 dark:text-slate-400">✕</button>
-    </div>
-    <div class="space-y-2">
-      <label class="text-sm text-slate-600 dark:text-slate-300">Subject</label>
-      <select id="bot-subject" class="w-full rounded-md bg-slate-50 dark:bg-[#1f2937] text-slate-800 dark:text-slate-200 p-2"></select>
-      <label class="text-sm text-slate-600 dark:text-slate-300">PDF</label>
-      <select id="bot-file" class="w-full rounded-md bg-slate-50 dark:bg-[#1f2937] text-slate-800 dark:text-slate-200 p-2"></select>
-      <div class="flex gap-2">
-        <button data-action="summarize" class="bot-action px-3 py-2 rounded-lg bg-[var(--primary-color)] text-white text-sm">Summarize</button>
-        <button data-action="flashcards" class="bot-action px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm">Flashcards</button>
-        <button data-action="quiz" class="bot-action px-3 py-2 rounded-lg bg-purple-600 text-white text-sm">Quiz</button>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold">bA</div>
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-white">buddyAI</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Hey buddy—how can I help?</p>
+        </div>
       </div>
-      <div id="bot-output" class="mt-2 max-h-64 overflow-auto text-sm bg-slate-50 dark:bg-[#1f2937] rounded p-2 text-slate-700 dark:text-slate-200"></div>
+      <button id="bot-close" class="text-slate-500 hover:text-slate-700 dark:text-slate-400" aria-label="Close">✕</button>
+    </div>
+    <div class="space-y-3">
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Subject</label>
+          <select id="bot-subject" class="w-full rounded-md bg-slate-50 dark:bg-[#1f2937] text-slate-800 dark:text-slate-200 p-2"></select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Resource (PDF)</label>
+          <select id="bot-file" class="w-full rounded-md bg-slate-50 dark:bg-[#1f2937] text-slate-800 dark:text-slate-200 p-2"></select>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button data-action="summarize" class="bot-action px-3 py-2 rounded-lg bg-[var(--primary-color)] text-white text-xs">Summarize</button>
+        <button data-action="flashcards" class="bot-action px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs">Flashcards</button>
+        <button data-action="quiz" class="bot-action px-3 py-2 rounded-lg bg-purple-600 text-white text-xs">Quiz</button>
+      </div>
+      <div id="bot-output" class="mt-1 max-h-72 overflow-auto text-sm bg-slate-50 dark:bg-[#1f2937] rounded p-2 space-y-2">
+        <div class="flex items-start gap-2">
+          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-xs flex items-center justify-center font-bold mt-0.5">bA</div>
+          <div class="bg-white dark:bg-[#0b1220] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-200">
+            Hey buddy 👋 Select a subject and a PDF, then choose Summarize, Flashcards, or Quiz.
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -396,6 +415,26 @@ const botSubject = document.getElementById('bot-subject');
 const botFile = document.getElementById('bot-file');
 const botOutput = document.getElementById('bot-output');
 
+// Chat helpers
+function appendBotMessage(contentHtml){
+  const wrap = document.createElement('div');
+  wrap.className = 'flex items-start gap-2';
+  wrap.innerHTML = `
+    <div class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-xs flex items-center justify-center font-bold mt-0.5">bA</div>
+    <div class="bg-white dark:bg-[#0b1220] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-200">${contentHtml}</div>
+  `;
+  botOutput.appendChild(wrap);
+  botOutput.scrollTop = botOutput.scrollHeight;
+}
+
+function appendSystemMessage(text){
+  const wrap = document.createElement('div');
+  wrap.className = 'flex items-center justify-center';
+  wrap.innerHTML = `<div class="text-xs text-slate-500 dark:text-slate-400">${text}</div>`;
+  botOutput.appendChild(wrap);
+  botOutput.scrollTop = botOutput.scrollHeight;
+}
+
 function refreshBotSelectors(){
   // subjects
   botSubject.innerHTML = '';
@@ -432,7 +471,7 @@ document.querySelectorAll('.bot-action').forEach(btn=>{
     const file = s.files[fIdx];
     if(!file){ botOutput.textContent = 'Please attach a PDF for this subject.'; return; }
 
-    botOutput.textContent = 'Processing...';
+    appendSystemMessage('buddyAI is thinking...');
 
     // Backend call placeholder
     try{
@@ -443,12 +482,18 @@ document.querySelectorAll('.bot-action').forEach(btn=>{
       });
       if(!resp.ok) throw new Error('Network response was not ok');
       const data = await resp.json();
-      botOutput.innerHTML = data.html || data.text || JSON.stringify(data);
+      const inner = (data.html || data.text || JSON.stringify(data));
+      const greeting = action==='summarize'
+        ? `Hey buddy — here's a concise summary for <b>${file.name}</b>:`
+        : action==='flashcards'
+          ? `Hey buddy — here are some flashcards for <b>${file.name}</b>:`
+          : `Hey buddy — here's a quick quiz for <b>${file.name}</b>:`;
+      appendBotMessage(`${greeting}<div class="mt-2">${inner}</div>`);
     }catch(err){
       // Fallback: simple client-side placeholder
-      if(action==='summarize') botOutput.textContent = `Summary placeholder for ${file.name}.`;
-      if(action==='flashcards') botOutput.innerHTML = `<ul class="list-disc pl-4"><li>Flashcard 1</li><li>Flashcard 2</li><li>Flashcard 3</li></ul>`;
-      if(action==='quiz') botOutput.innerHTML = `<ol class="list-decimal pl-4"><li>Question 1</li><li>Question 2</li><li>Question 3</li></ol>`;
+      if(action==='summarize') appendBotMessage(`Hey buddy — here's a quick summary for <b>${file.name}</b>:<ul class="list-disc pl-4 mt-2"><li>Point 1</li><li>Point 2</li><li>Point 3</li></ul>`);
+      if(action==='flashcards') appendBotMessage(`Hey buddy — try these flashcards:<div class="mt-2"><ul class="list-disc pl-4"><li><b>Q:</b> Card 1<br/><b>A:</b> Answer</li><li><b>Q:</b> Card 2<br/><b>A:</b> Answer</li></ul></div>`);
+      if(action==='quiz') appendBotMessage(`Hey buddy — here’s a short quiz:<div class="mt-2"><ol class="list-decimal pl-4"><li>Question 1</li><li>Question 2</li><li>Question 3</li></ol></div>`);
     }
   });
 });
@@ -485,7 +530,7 @@ fileList2.innerHTML = '';
 const storedFiles = JSON.parse(localStorage.getItem('uploadedFiles')) || [];
 
 if (storedFiles.length === 0) {
-fileList.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-slate-500 dark:text-slate-400">No files uploaded yet.</td></tr>`;
+fileList2.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-slate-500 dark:text-slate-400">No files uploaded yet.</td></tr>`;
 return;
 }
 
@@ -521,6 +566,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const userName = localStorage.getItem('studyBuddyUserName');
     const userStatus = localStorage.getItem('studyBuddyUserStatus');
     const welcomeMessage = document.getElementById('welcome-message');
+  // PDF close control
+  const pdfCloseBtn = document.getElementById('pdf-close');
+  if (pdfCloseBtn) {
+    pdfCloseBtn.addEventListener('click', () => {
+      pdfViewer.classList.add('hidden');
+      pdfFrame.src = '';
+    });
+  }
 
     if (userName) {
         if (userStatus === 'newUser') {
