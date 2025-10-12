@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Study-Buddy Home</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style type="text/tailwindcss">
+        :root {
+            --primary-color: #0d47a1;
+            --background-light: #ffffff;
+            --background-dark: #0a192f;
+            --text-light: #1f2937;
+            --text-dark: #e5e7eb;
+            --accent-light: #e3f2fd;
+            --accent-dark: #1e3a8a;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .dark body {
+            background-color: var(--background-dark);
+            color: var(--text-dark);
+        }
+        .bg-primary {
+            background-color: var(--primary-color);
+        }
+        .text-primary {
+            color: var(--primary-color);
+        }
+        .border-primary {
+            border-color: var(--primary-color);
+        }
+        .bg-animated-gradient {
+            background: linear-gradient(-45deg, #0d47a1, #1e3a8a, #0b3a82, #1d4ed8);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-animated-gradient text-white">
+<div class="relative min-h-screen flex flex-col justify-center items-center p-6 overflow-hidden">
+<div class="absolute inset-0 bg-black/30"></div>
+<header class="absolute top-0 left-0 w-full z-10 p-6">
+<div class="container mx-auto flex justify-between items-center">
+<div class="flex items-center gap-3">
+<svg class="h-8 w-8 text-white" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 36C17.37 36 12 30.63 12 24C12 17.37 17.37 12 24 12C30.63 12 36 17.37 36 24C36 30.63 30.63 36 24 36Z" fill="#ffffff"></path>
+<path d="M26 22L28 24L26 26" stroke="#0d47a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M20 22L18 24L20 26" stroke="#0d47a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M24 20L22 28" stroke="#0d47a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<h1 class="text-xl font-bold text-white">Study-Buddy</h1>
+</div>
+<nav class="flex items-center gap-4">
+<a class="text-white/80 hover:text-white font-medium transition-colors" href="log_pg.html">Log In</a>
+<a class="bg-white text-primary font-bold py-2 px-4 rounded-lg hover:bg-white/90 transition-all" href="log_pg.html">Sign Up</a>
+</nav>
+</div>
+</header>
+<main class="z-10 text-center flex flex-col items-center">
+<div class="animate-fade-in-up">
+<h2 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">
+                    Your Ultimate Study Companion.
+                </h2>
+<p class="mt-4 max-w-2xl text-lg md:text-xl text-white/80">
+                    Upload, organize, and access your study materials anytime, anywhere. Join a community of learners and ace your exams with Study-Buddy.
+                </p>
+</div>
+<div class="mt-10 flex flex-col sm:flex-row items-center gap-4 animate-fade-in-up" style="animation-delay: 0.3s;">
+<a class="bg-white text-primary font-bold text-lg py-4 px-8 rounded-lg shadow-lg hover:shadow-white/20 hover:scale-105 transform transition-all duration-300 ease-in-out" href="log_pg.html">
+                    Get Started for Free
+                </a>
+<a class="flex items-center gap-2 text-white font-medium py-4 px-8 rounded-lg hover:bg-white/10 transition-colors" href="#">
+<span>Learn More</span>
+<svg class="h-5 w-5" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M5 12h14"></path>
+<path d="m12 5 7 7-7 7"></path>
+</svg>
+</a>
+</div>
+</main>
+<footer class="absolute bottom-0 w-full z-10 p-6">
+<div class="container mx-auto text-center text-white/60 text-sm">
+                © 2025 Study-Buddy. All rights reserved.
+            </div>
+</footer>
+</div>
+
+</body></html>

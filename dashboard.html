@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SmartStudy Dashboard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles/global.css">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style type="text/tailwindcss">
+    :root {
+      --primary-color: #0d47a1;--background-light: #ffffff;
+      --background-dark: #121212;
+      --text-light: #1f2937;
+      --text-dark: #e5e7eb;
+      --accent-light: #e3f2fd;
+      --accent-dark: #1e3a8a;
+    }
+    body {
+        font-family: 'Inter', sans-serif;
+    }
+    .dark body {
+        background-color: var(--background-dark);
+        color: var(--text-dark);
+    }
+    .bg-primary {
+        background-color: var(--primary-color);
+    }
+    .text-primary {
+        color: var(--primary-color);
+    }
+    .border-primary {
+        border-color: var(--primary-color);
+    }
+    .hover\:bg-primary-dark:hover {
+        background-color: #0b3a82;
+    }
+    .hover\:text-primary:hover {
+        color: var(--primary-color);
+    }
+    .animate-fade-in-up {
+        animation: fadeInUp 0.5s ease-out forwards;
+    }
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .flashcard {
+      perspective: 1000px;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+    .flashcard-front, .flashcard-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+    .flashcard-front {
+      background-color: var(--accent-light);
+    }
+    .dark .flashcard-front {
+      background-color: var(--accent-dark);
+    }
+    .flashcard-back {
+      background-color: var(--accent-light);
+      transform: rotateY(180deg);
+    }
+     .dark .flashcard-back {
+      background-color: var(--accent-dark);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background-light)] dark:bg-[var(--background-dark)] text-[var(--text-light)] dark:text-[var(--text-dark)]">
+<div class="animated-bg">
+    <div class="tile tile-1"></div>
+    <div class="tile tile-2"></div>
+    <div class="tile tile-3"></div>
+</div>
+<div class="flex flex-col min-h-screen">
+<header class="bg-[var(--background-light)]/80 dark:bg-[var(--background-dark)]/80 backdrop-blur-sm sticky top-0 z-20 border-b border-[var(--primary-color)]/20">
+<div class="container mx-auto px-6 py-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3">
+<a href="index.html" class="flex items-center gap-3 no-underline">
+<svg class="h-8 w-8 text-[var(--primary-color)]" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 36C17.37 36 12 30.63 12 24C12 17.37 17.37 12 24 12C30.63 12 36 17.37 36 24C36 30.63 30.63 36 24 36Z" fill="#0d47a1"></path>
+<path d="M26 22L28 24L26 26" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M20 22L18 24L20 26" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M24 20L22 28" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<h1 class="text-xl font-bold text-slate-900 dark:text-white">SmartStudy</h1>
+</a>
+</div>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[var(--primary-color)] transition-colors" href="#">Dashboard</a>
+<a class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[var(--primary-color)] transition-colors" href="#">Courses</a>
+<a class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[var(--primary-color)] transition-colors" href="#">Resources</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:block">
+<input class="bg-[var(--primary-color)]/10 dark:bg-[var(--primary-color)]/20 text-slate-700 dark:text-slate-300 placeholder-slate-500 dark:placeholder-slate-400 rounded-full py-2 pl-10 pr-4 w-64 focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/50 transition-all duration-300" placeholder="Search..." type="search"/>
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<svg class="text-slate-500 dark:text-slate-400" fill="currentColor" height="20px" viewBox="0 0 256 256" width="20px" xmlns="http://www.w3.org/2000/svg">
+<path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
+</svg>
+</div>
+</div>
+<a href="profile.html" class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+</a>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-grow container mx-auto px-6 py-10">
+<div class="animate-fade-in-up" style="animation-delay: 0.1s;">
+<h2 id="welcome-message" class="text-3xl font-bold text-slate-900 dark:text-white">Welcome back!</h2>
+<p class="mt-2 text-slate-500 dark:text-slate-400">Your study materials are organized and ready for review.</p>
+</div>
+
+<!-- Subjects + Content -->
+<div id="subjects-section" class="mt-8 grid grid-cols-1 md:grid-cols-12 gap-6">
+  <aside class="md:col-span-3">
+    <div class="bg-white dark:bg-[#1e293b] rounded-xl shadow-sm p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Subjects</h3>
+        <button id="add-subject-btn" class="px-3 py-2 rounded-lg text-white font-semibold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-90">+ Add</button>
+      </div>
+      <ul id="subjects-list" class="space-y-2">
+        <li class="text-slate-500 dark:text-slate-400 text-sm">No subjects yet. Click + Add.</li>
+      </ul>
+    </div>
+  </aside>
+  <section class="md:col-span-9">
+    <div class="bg-white dark:bg-[#1e293b] rounded-xl shadow-sm p-4">
+      <div class="flex items-center justify-between">
+        <h3 id="subject-title" class="text-lg font-bold text-slate-900 dark:text-white">Select a subject</h3>
+        <div>
+          <input id="subject-file-input" type="file" accept="application/pdf" multiple class="hidden" />
+          <button id="attach-pdf-btn" class="px-3 py-2 rounded-lg bg-[var(--primary-color)] text-white font-semibold disabled:opacity-50" disabled>Attach PDF</button>
+          <span id="attachments-count" class="ml-3 text-sm text-slate-500 dark:text-slate-400"></span>
+        </div>
+      </div>
+      <div id="attachments-list" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="pdf-viewer" class="mt-4 hidden">
+        <h4 class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Preview</h4>
+        <iframe id="pdf-frame" class="w-full h-96 rounded-lg border border-slate-200 dark:border-slate-700 bg-white"></iframe>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Existing Recent Uploads -->
+<div class="flex justify-between items-center mb-4 mt-10">
+<h3 class="text-xl font-bold text-slate-900 dark:text-white">Recent Uploads</h3>
+<input type="file" id="file-upload-input" multiple class="hidden" />
+<button id="upload-button" class="flex items-center gap-2 bg-[var(--primary-color)] text-white font-bold text-sm py-3 px-5 rounded-lg shadow-lg hover:shadow-[var(--primary-color)]/40 hover:scale-105 transform transition-all duration-300 ease-in-out">
+<svg fill="currentColor" height="20px" viewBox="0 0 256 256" width="20px" xmlns="http://www.w3.org/2000/svg">
+<path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
+</svg>
+<span>Upload New Material</span>
+</button>
+</div>
+<div class="bg-white dark:bg-[#1e293b] rounded-xl shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-sm text-left">
+<thead class="bg-[var(--primary-color)]/5 dark:bg-[var(--primary-color)]/10">
+<tr>
+<th class="px-6 py-4 font-bold text-slate-800 dark:text-slate-200" scope="col">Title</th>
+<th class="px-6 py-4 font-bold text-slate-800 dark:text-slate-200" scope="col">Subject</th>
+<th class="px-6 py-4 font-bold text-slate-800 dark:text-slate-200" scope="col">Date Uploaded</th>
+<th class="px-6 py-4 font-bold text-slate-800 dark:text-slate-200 text-right" scope="col">Actions</th>
+</tr>
+</thead>
+<tbody id="file-list">
+</tbody>
+</table>
+</div>
+</div>
+</main>
+
+<!-- StudySmart Bot Floating Widget -->
+<div id="studysmart-bot" class="fixed bottom-6 right-6 z-40">
+  <button id="bot-launcher" class="rounded-full w-14 h-14 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-lg hover:scale-105 transition flex items-center justify-center">
+    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </button>
+  <div id="bot-panel" class="hidden mt-3 w-[22rem] sm:w-[26rem] bg-white dark:bg-[#111827] rounded-xl shadow-2xl p-4">
+    <div class="flex items-center justify-between mb-2">
+      <h4 class="font-bold text-slate-900 dark:text-white">StudySmart Bot</h4>
+      <button id="bot-close" class="text-slate-500 hover:text-slate-700 dark:text-slate-400">✕</button>
+    </div>
+    <div class="space-y-2">
+      <label class="text-sm text-slate-600 dark:text-slate-300">Subject</label>
+      <select id="bot-subject" class="w-full rounded-md bg-slate-50 dark:bg-[#1f2937] text-slate-800 dark:text-slate-200 p-2"></select>
+      <label class="text-sm text-slate-600 dark:text-slate-300">PDF</label>
+      <select id="bot-file" class="w-full rounded-md bg-slate-50 dark:bg-[#1f2937] text-slate-800 dark:text-slate-200 p-2"></select>
+      <div class="flex gap-2">
+        <button data-action="summarize" class="bot-action px-3 py-2 rounded-lg bg-[var(--primary-color)] text-white text-sm">Summarize</button>
+        <button data-action="flashcards" class="bot-action px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm">Flashcards</button>
+        <button data-action="quiz" class="bot-action px-3 py-2 rounded-lg bg-purple-600 text-white text-sm">Quiz</button>
+      </div>
+      <div id="bot-output" class="mt-2 max-h-64 overflow-auto text-sm bg-slate-50 dark:bg-[#1f2937] rounded p-2 text-slate-700 dark:text-slate-200"></div>
+    </div>
+  </div>
+</div>
+<script>
+const uploadButton2 = document.getElementById('upload-button');
+const fileUploadInput2 = document.getElementById('file-upload-input');
+const fileList2 = document.getElementById('file-list');
+
+// Subjects state
+const subjectsKey = 'smartstudy_subjects_v1';
+let subjects = JSON.parse(localStorage.getItem(subjectsKey)) || [];
+let activeSubjectId = null;
+
+// UI elements for subjects
+const subjectsList = document.getElementById('subjects-list');
+const addSubjectBtn = document.getElementById('add-subject-btn');
+const subjectTitle = document.getElementById('subject-title');
+const attachmentsList = document.getElementById('attachments-list');
+const attachmentsCount = document.getElementById('attachments-count');
+const attachPdfBtn = document.getElementById('attach-pdf-btn');
+const subjectFileInput = document.getElementById('subject-file-input');
+const pdfViewer = document.getElementById('pdf-viewer');
+const pdfFrame = document.getElementById('pdf-frame');
+
+function saveSubjects() {
+  localStorage.setItem(subjectsKey, JSON.stringify(subjects));
+}
+
+function renderSubjects() {
+  subjectsList.innerHTML = '';
+  if (subjects.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'text-slate-500 dark:text-slate-400 text-sm';
+    li.textContent = 'No subjects yet. Click + Add.';
+    subjectsList.appendChild(li);
+    subjectTitle.textContent = 'Select a subject';
+    attachmentsList.innerHTML = '';
+    attachmentsCount.textContent = '';
+    attachPdfBtn.disabled = true;
+    return;
+  }
+  subjects.forEach((s) => {
+    const li = document.createElement('li');
+    li.className = `flex items-center justify-between py-2 px-3 rounded-lg cursor-pointer ${s.id===activeSubjectId? 'bg-[var(--primary-color)]/10' : 'hover:bg-[var(--primary-color)]/5 dark:hover:bg-[var(--primary-color)]/10'}`;
+    li.dataset.id = s.id;
+    li.innerHTML = `
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full" style="background:${s.color}"></span>
+        <span class="text-slate-800 dark:text-slate-200">${s.name}</span>
+      </div>
+      <button class="text-xs text-red-500 hover:underline subject-delete" data-id="${s.id}">Delete</button>
+    `;
+    subjectsList.appendChild(li);
+  });
+}
+
+function setActiveSubject(id) {
+  activeSubjectId = id;
+  const subject = subjects.find(s => s.id === id);
+  if (!subject) return;
+  subjectTitle.textContent = subject.name;
+  attachPdfBtn.disabled = false;
+  renderAttachments(subject);
+  renderSubjects();
+}
+
+function renderAttachments(subject){
+  attachmentsList.innerHTML = '';
+  attachmentsCount.textContent = `${subject.files.length}/5 attached`;
+  subject.files.forEach((f, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'border border-slate-200 dark:border-slate-700 rounded-lg p-3 bg-slate-50 dark:bg-[#0b1220]';
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="font-semibold text-slate-800 dark:text-slate-100">${f.name}</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">${(f.size/1024).toFixed(1)} KB</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="text-[var(--primary-color)] text-sm underline attachment-open" data-index="${idx}">Open</button>
+          <button class="text-red-500 text-sm underline attachment-delete" data-index="${idx}">Remove</button>
+        </div>
+      </div>
+    `;
+    attachmentsList.appendChild(card);
+  });
+  if(subject.files.length>=5){
+    attachPdfBtn.disabled = true;
+  }
+}
+
+function randomColor(){
+  const palette = ['#f97316','#22c55e','#06b6d4','#a855f7','#ef4444','#0ea5e9'];
+  return palette[Math.floor(Math.random()*palette.length)];
+}
+
+addSubjectBtn.addEventListener('click', ()=>{
+  const name = prompt('Subject name?');
+  if(!name) return;
+  const id = 's_'+Date.now();
+  subjects.push({id, name, color: randomColor(), files: []});
+  saveSubjects();
+  renderSubjects();
+  setActiveSubject(id);
+});
+
+subjectsList.addEventListener('click', (e)=>{
+  const delBtn = e.target.closest('.subject-delete');
+  if(delBtn){
+    const id = delBtn.dataset.id;
+    subjects = subjects.filter(s=>s.id!==id);
+    if(activeSubjectId===id) activeSubjectId = null;
+    saveSubjects();
+    renderSubjects();
+    return;
+  }
+  const li = e.target.closest('li[data-id]');
+  if(li){
+    setActiveSubject(li.dataset.id);
+  }
+});
+
+attachPdfBtn.addEventListener('click', ()=>{
+  if(!activeSubjectId) return;
+  subjectFileInput.click();
+});
+
+subjectFileInput.addEventListener('change', (e)=>{
+  const files = Array.from(e.target.files || []);
+  if(!activeSubjectId || files.length===0) return;
+  const subject = subjects.find(s=>s.id===activeSubjectId);
+  if(!subject) return;
+  const remaining = 5 - subject.files.length;
+  const toAdd = files.slice(0, remaining).map(f=>({
+    name: f.name,
+    size: f.size,
+    url: URL.createObjectURL(f)
+  }));
+  subject.files.push(...toAdd);
+  saveSubjects();
+  renderAttachments(subject);
+  e.target.value = '';
+});
+
+attachmentsList.addEventListener('click', (e)=>{
+  const openBtn = e.target.closest('.attachment-open');
+  const delBtn = e.target.closest('.attachment-delete');
+  const subject = subjects.find(s=>s.id===activeSubjectId);
+  if(!subject) return;
+  if(openBtn){
+    const idx = +openBtn.dataset.index;
+    const file = subject.files[idx];
+    pdfFrame.src = file.url;
+    pdfViewer.classList.remove('hidden');
+  }
+  if(delBtn){
+    const idx = +delBtn.dataset.index;
+    subject.files.splice(idx,1);
+    saveSubjects();
+    renderAttachments(subject);
+  }
+});
+
+// Bot UI
+const botLauncher = document.getElementById('bot-launcher');
+const botPanel = document.getElementById('bot-panel');
+const botClose = document.getElementById('bot-close');
+const botSubject = document.getElementById('bot-subject');
+const botFile = document.getElementById('bot-file');
+const botOutput = document.getElementById('bot-output');
+
+function refreshBotSelectors(){
+  // subjects
+  botSubject.innerHTML = '';
+  subjects.forEach(s=>{
+    const opt = document.createElement('option');
+    opt.value = s.id; opt.textContent = s.name; botSubject.appendChild(opt);
+  });
+  // files for selected subject
+  const s = subjects.find(x=>x.id===botSubject.value) || subjects[0];
+  botFile.innerHTML = '';
+  if(s){
+    s.files.forEach((f, i)=>{
+      const opt = document.createElement('option');
+      opt.value = i; opt.textContent = f.name; botFile.appendChild(opt);
+    });
+  }
+}
+
+botLauncher.addEventListener('click', ()=>{
+  botPanel.classList.toggle('hidden');
+  refreshBotSelectors();
+});
+
+botClose.addEventListener('click', ()=> botPanel.classList.add('hidden'));
+
+botSubject.addEventListener('change', refreshBotSelectors);
+
+document.querySelectorAll('.bot-action').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    const action = btn.dataset.action;
+    const s = subjects.find(x=>x.id===botSubject.value);
+    if(!s){ botOutput.textContent = 'Please add a subject first.'; return; }
+    const fIdx = parseInt(botFile.value||'0',10);
+    const file = s.files[fIdx];
+    if(!file){ botOutput.textContent = 'Please attach a PDF for this subject.'; return; }
+
+    botOutput.textContent = 'Processing...';
+
+    // Backend call placeholder
+    try{
+      const resp = await fetch('http://localhost:8080/api/bot', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ action, subjectId: s.id, fileName: file.name, fileUrl: file.url })
+      });
+      if(!resp.ok) throw new Error('Network response was not ok');
+      const data = await resp.json();
+      botOutput.innerHTML = data.html || data.text || JSON.stringify(data);
+    }catch(err){
+      // Fallback: simple client-side placeholder
+      if(action==='summarize') botOutput.textContent = `Summary placeholder for ${file.name}.`;
+      if(action==='flashcards') botOutput.innerHTML = `<ul class="list-disc pl-4"><li>Flashcard 1</li><li>Flashcard 2</li><li>Flashcard 3</li></ul>`;
+      if(action==='quiz') botOutput.innerHTML = `<ol class="list-decimal pl-4"><li>Question 1</li><li>Question 2</li><li>Question 3</li></ol>`;
+    }
+  });
+});
+
+// Existing recent uploads logic below
+// Hook existing recent uploads button
+uploadButton2.addEventListener('click', () => {
+fileUploadInput2.click();
+});
+
+fileUploadInput2.addEventListener('change', (e) => {
+handleFiles(e.target.files);
+});
+
+function handleFiles(files) {
+let storedFiles = JSON.parse(localStorage.getItem('uploadedFiles')) || [];
+const newFiles = [...files].map(file => {
+return {
+name: file.name,
+subject: 'Not Specified',
+date: new Date().toLocaleDateString(),
+size: file.size,
+type: file.type
+};
+});
+
+storedFiles = storedFiles.concat(newFiles);
+localStorage.setItem('uploadedFiles', JSON.stringify(storedFiles));
+renderFileList();
+}
+
+function renderFileList() {
+fileList2.innerHTML = '';
+const storedFiles = JSON.parse(localStorage.getItem('uploadedFiles')) || [];
+
+if (storedFiles.length === 0) {
+fileList.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-slate-500 dark:text-slate-400">No files uploaded yet.</td></tr>`;
+return;
+}
+
+storedFiles.forEach((file, index) => {
+const tr = document.createElement('tr');
+tr.className = 'border-b border-[var(--primary-color)]/10 dark:border-[var(--primary-color)]/20 hover:bg-[var(--primary-color)]/5 dark:hover:bg-[var(--primary-color)]/10 transition-colors';
+tr.innerHTML = `
+<td class="px-6 py-4 font-medium text-slate-900 dark:text-white">${file.name}</td>
+<td class="px-6 py-4 text-slate-500 dark:text-slate-400">${file.subject}</td>
+<td class="px-6 py-4 text-slate-500 dark:text-slate-400">${file.date}</td>
+<td class="px-6 py-4 text-right">
+<a href="#" class="font-medium text-[var(--primary-color)] hover:underline">View</a>
+<button data-index="${index}" class="delete-btn ml-4 font-medium text-red-500 hover:underline">Delete</button>
+</td>
+`;
+  fileList2.appendChild(tr);
+});
+}
+
+fileList2.addEventListener('click', (e) => {
+if (e.target.classList.contains('delete-btn')) {
+const index = e.target.dataset.index;
+let storedFiles = JSON.parse(localStorage.getItem('uploadedFiles')) || [];
+storedFiles.splice(index, 1);
+localStorage.setItem('uploadedFiles', JSON.stringify(storedFiles));
+renderFileList();
+}
+});
+
+// Initial render on page load
+document.addEventListener('DOMContentLoaded', () => {
+    renderFileList();
+    const userName = localStorage.getItem('studyBuddyUserName');
+    const userStatus = localStorage.getItem('studyBuddyUserStatus');
+    const welcomeMessage = document.getElementById('welcome-message');
+
+    if (userName) {
+        if (userStatus === 'newUser') {
+            welcomeMessage.textContent = `Welcome to StudyHub, ${userName}!`;
+            // Change status to returning user for subsequent visits
+            localStorage.setItem('studyBuddyUserStatus', 'returningUser');
+        } else {
+            welcomeMessage.textContent = `Welcome back, ${userName}!`;
+        }
+    } else {
+        welcomeMessage.textContent = 'Welcome to StudyHub!';
+    }
+});
+</script>
+</body></html>
