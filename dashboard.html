@@ -1,508 +1,1409 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>SmartStudy Dashboard</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="styles/global.css">
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<style type="text/tailwindcss">
-    :root {
-      --primary-color: #0d47a1;--background-light: #ffffff;
-      --background-dark: #121212;
-      --text-light: #1f2937;
-      --text-dark: #e5e7eb;
-      --accent-light: #e3f2fd;
-      --accent-dark: #1e3a8a;
-    }
-    body {
-        font-family: 'Inter', sans-serif;
-    }
-    .dark body {
-        background-color: var(--background-dark);
-        color: var(--text-dark);
-    }
-    .bg-primary {
-        background-color: var(--primary-color);
-    }
-    .text-primary {
-        color: var(--primary-color);
-    }
-    .border-primary {
-        border-color: var(--primary-color);
-    }
-    .hover\:bg-primary-dark:hover {
-        background-color: #0b3a82;
-    }
-    .hover\:text-primary:hover {
-        color: var(--primary-color);
-    }
-    .animate-fade-in-up {
-        animation: fadeInUp 0.5s ease-out forwards;
-    }
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>SmartStudy - AI Study Bot & Material Hub</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles/global.css">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
         }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+      }
     }
-    .flashcard {
-      perspective: 1000px;
-    }
-    .flashcard-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      text-align: center;
-      transition: transform 0.6s;
-      transform-style: preserve-3d;
-    }
-    .flashcard.flipped .flashcard-inner {
-      transform: rotateY(180deg);
-    }
-    .flashcard-front, .flashcard-back {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 1rem;
-      padding: 1.5rem;
-    }
-    .flashcard-front {
-      background-color: var(--accent-light);
-    }
-    .dark .flashcard-front {
-      background-color: var(--accent-dark);
-    }
-    .flashcard-back {
-      background-color: var(--accent-light);
-      transform: rotateY(180deg);
-    }
-     .dark .flashcard-back {
-      background-color: var(--accent-dark);
-    }
-  </style>
+  </script>
 </head>
-<body class="bg-[var(--background-light)] dark:bg-[var(--background-dark)] text-[var(--text-light)] dark:text-[var(--text-dark)]">
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
 <div class="animated-bg">
     <div class="tile tile-1"></div>
     <div class="tile tile-2"></div>
     <div class="tile tile-3"></div>
 </div>
-<div class="flex flex-col min-h-screen">
-<header class="bg-[var(--background-light)]/80 dark:bg-[var(--background-dark)]/80 backdrop-blur-sm sticky top-0 z-20 border-b border-[var(--primary-color)]/20">
-<div class="container mx-auto px-6 py-4">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-8">
-<div class="flex items-center gap-3">
-<a href="index.html" class="flex items-center gap-3 no-underline">
-<svg class="h-8 w-8 text-[var(--primary-color)]" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-<path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4ZM24 36C17.37 36 12 30.63 12 24C12 17.37 17.37 12 24 12C30.63 12 36 17.37 36 24C36 30.63 30.63 36 24 36Z" fill="#0d47a1"></path>
-<path d="M26 22L28 24L26 26" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-<path d="M20 22L18 24L20 26" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-<path d="M24 20L22 28" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-</svg>
-<h1 class="text-xl font-bold text-slate-900 dark:text-white">SmartStudy</h1>
-</a>
-</div>
-<nav class="hidden md:flex items-center gap-6">
-<a class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[var(--primary-color)] transition-colors" href="#">Dashboard</a>
-<a class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[var(--primary-color)] transition-colors" href="#">Courses</a>
-<a class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[var(--primary-color)] transition-colors" href="#">Resources</a>
-</nav>
-</div>
-<div class="flex items-center gap-4">
-<div class="relative hidden sm:block">
-<input class="bg-[var(--primary-color)]/10 dark:bg-[var(--primary-color)]/20 text-slate-700 dark:text-slate-300 placeholder-slate-500 dark:placeholder-slate-400 rounded-full py-2 pl-10 pr-4 w-64 focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/50 transition-all duration-300" placeholder="Search..." type="search"/>
-<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-<svg class="text-slate-500 dark:text-slate-400" fill="currentColor" height="20px" viewBox="0 0 256 256" width="20px" xmlns="http://www.w3.org/2000/svg">
-<path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
-</svg>
-</div>
-</div>
-<a href="profile.html" class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-</a>
-</div>
-</div>
-</div>
+
+<!-- Main Top Header -->
+<header class="bg-slate-900/80 backdrop-blur-md sticky top-0 z-30 border-b border-slate-800">
+  <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-6">
+      <a href="index.html" class="flex items-center gap-3 no-underline">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-white tracking-tight leading-none">SmartStudy</h1>
+          <span class="text-[10px] text-indigo-400 font-semibold tracking-wider uppercase">AI Learning Hub</span>
+        </div>
+      </a>
+
+      <!-- App Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-800/60 p-1 rounded-xl border border-slate-700/50">
+        <button id="tab-materials-btn" class="nav-tab active px-4 py-1.5 rounded-lg text-sm font-medium text-white bg-indigo-600 shadow-sm transition">
+          📁 Materials & Reader
+        </button>
+        <button id="tab-flashcards-btn" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 transition">
+          🎴 Flashcards
+        </button>
+        <button id="tab-quizzes-btn" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 transition">
+          📝 Question Bank
+        </button>
+      </nav>
+    </div>
+
+    <!-- User Profile & Action Tools -->
+    <div class="flex items-center gap-3">
+      <button id="open-ai-drawer-top" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-medium text-sm hover:opacity-90 shadow-lg shadow-indigo-500/20 transition">
+        <span>🤖</span>
+        <span class="hidden sm:inline">Ask buddyAI</span>
+      </button>
+
+      <button id="profile-edit-name-btn" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-white hover:border-slate-600 transition" title="Edit Profile Name">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      </button>
+    </div>
+  </div>
 </header>
-<main class="flex-grow container mx-auto px-6 py-10">
-<div class="animate-fade-in-up" style="animation-delay: 0.1s;">
-<h2 id="welcome-message" class="text-3xl font-bold text-slate-900 dark:text-white">Welcome back!</h2>
-<p class="mt-2 text-slate-500 dark:text-slate-400">Your study materials are organized and ready for review.</p>
-</div>
 
-<!-- Subjects + Content -->
-<div id="subjects-section" class="mt-8 grid grid-cols-1 md:grid-cols-12 gap-6">
-  <aside class="md:col-span-3">
-    <div class="bg-white dark:bg-[#1e293b] rounded-xl shadow-sm p-4">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Subjects</h3>
-        <button id="add-subject-btn" class="px-3 py-2 rounded-lg text-white font-semibold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-90">+ Add</button>
-      </div>
-      <ul id="subjects-list" class="space-y-2">
-        <li class="text-slate-500 dark:text-slate-400 text-sm">No subjects yet. Click + Add.</li>
-      </ul>
+<!-- Main Body -->
+<main class="flex-grow container mx-auto px-4 py-6">
+  
+  <!-- Welcome Banner -->
+  <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-800/40 border border-slate-800 rounded-2xl p-5 backdrop-blur-md">
+    <div>
+      <h2 id="welcome-message" class="text-2xl font-bold text-white">
+        Welcome back, <span id="user-display-name" class="text-indigo-400 font-extrabold underline cursor-pointer hover:text-indigo-300" title="Click to change your name">User_name</span>! 👋
+      </h2>
+      <p class="text-slate-400 text-sm mt-0.5">Upload your study materials, generate flashcards, practice quizzes, and study seamlessly.</p>
     </div>
-  </aside>
-  <section class="md:col-span-9">
-    <div class="bg-white dark:bg-[#1e293b] rounded-xl shadow-sm p-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <h3 id="subject-title" class="text-lg font-bold text-slate-900 dark:text-white">Select a subject</h3>
-        <div class="flex items-center gap-3">
-          <input id="subject-file-input" type="file" accept="application/pdf" multiple class="hidden" />
-          <button id="attach-pdf-btn" class="px-3 py-2 rounded-lg bg-[var(--primary-color)] text-white font-semibold disabled:opacity-50" disabled>Attach PDF</button>
-          <span id="attachments-count" class="text-sm text-slate-500 dark:text-slate-400"></span>
-        </div>
-      </div>
-      <div id="attachments-list" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      <div id="pdf-viewer" class="mt-4 hidden">
-        <div class="flex items-center justify-between mb-2">
-          <h4 class="text-sm font-semibold text-slate-700 dark:text-slate-300">Preview</h4>
-          <button id="pdf-close" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 text-sm">Close</button>
-        </div>
-        <div class="relative w-full" style="padding-top: 56.25%;">
-          <iframe id="pdf-frame" class="absolute inset-0 w-full h-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white"></iframe>
-        </div>
-      </div>
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-400">Current Subject:</span>
+      <select id="header-subject-select" class="bg-slate-800 text-slate-200 text-sm rounded-xl px-3 py-1.5 border border-slate-700 focus:outline-none focus:border-indigo-500">
+        <!-- populated by JS -->
+      </select>
     </div>
-  </section>
-</div>
+  </div>
 
-<!-- Recent Uploads section removed -->
-</main>
+  <!-- TAB 1: MATERIALS & READER -->
+  <div id="section-materials" class="tab-section grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Sidebar: Subjects & File Upload -->
+    <aside class="lg:col-span-4 space-y-4">
+      
+      <!-- Subjects Card -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-white flex items-center gap-2">
+            <span>📚</span> Subjects
+          </h3>
+          <button id="add-subject-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-90 text-white shadow-md transition">
+            + New Subject
+          </button>
+        </div>
+        <ul id="subjects-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+          <!-- Filled by JS -->
+        </ul>
+      </div>
 
-<!-- buddyAI Floating Widget -->
-<div id="buddyai-widget" class="fixed bottom-6 right-6 z-40">
-  <button id="bot-launcher" class="rounded-full w-14 h-14 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-lg hover:scale-105 transition flex items-center justify-center" aria-label="Open buddyAI">
-    <span class="font-extrabold text-lg">bA</span>
-  </button>
-  <div id="bot-panel" class="hidden mt-3 w-[22rem] sm:w-[26rem] bg-white dark:bg-[#111827] rounded-xl shadow-2xl p-4">
-    <div class="flex items-center justify-between mb-2">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold">bA</div>
-        <div>
-          <h4 class="font-bold text-slate-900 dark:text-white">buddyAI</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Hey buddy—how can I help?</p>
+      <!-- Materials Upload & List Card -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-white flex items-center gap-2">
+            <span>📄</span> Materials
+          </h3>
+          <span id="attachments-count" class="text-xs text-indigo-400 font-semibold">0 files</span>
+        </div>
+
+        <!-- Upload Dropzone -->
+        <div id="dropzone" class="border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-xl p-4 text-center cursor-pointer bg-slate-900/40 transition mb-4 group">
+          <input id="subject-file-input" type="file" accept=".pdf,.txt,.md" class="hidden" multiple />
+          <svg class="w-8 h-8 mx-auto text-slate-500 group-hover:text-indigo-400 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <p class="text-xs text-slate-300 font-medium mt-2">Click or drop PDF / Notes file here</p>
+          <p class="text-[11px] text-slate-500">Supports PDF, TXT, Markdown notes</p>
+        </div>
+
+        <!-- File List -->
+        <div id="attachments-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+          <!-- Filled by JS -->
         </div>
       </div>
-      <button id="bot-close" class="text-slate-500 hover:text-slate-700 dark:text-slate-400" aria-label="Close">✕</button>
-    </div>
-    <div class="space-y-3">
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label for="bot-subject" class="text-xs text-slate-600 dark:text-slate-300">Subject</label>
-          <select id="bot-subject" class="w-full rounded-md bg-slate-50 dark:bg-[#1f2937] text-slate-800 dark:text-slate-200 p-2"></select>
-        </div>
-        <div>
-          <label for="bot-file" class="text-xs text-slate-600 dark:text-slate-300">Resource (PDF)</label>
-          <select id="bot-file" class="w-full rounded-md bg-slate-50 dark:bg-[#1f2937] text-slate-800 dark:text-slate-200 p-2"></select>
-        </div>
-      </div>
-      <div class="flex gap-2">
-        <button data-action="summarize" class="bot-action px-3 py-2 rounded-lg bg-[var(--primary-color)] text-white text-xs">Summarize</button>
-        <button data-action="flashcards" class="bot-action px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs">Flashcards</button>
-        <button data-action="quiz" class="bot-action px-3 py-2 rounded-lg bg-purple-600 text-white text-xs">Quiz</button>
-      </div>
-      <div id="bot-output" class="mt-1 max-h-72 overflow-auto text-sm bg-slate-50 dark:bg-[#1f2937] rounded p-2 space-y-2">
-        <div class="flex items-start gap-2">
-          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-xs flex items-center justify-center font-bold mt-0.5">bA</div>
-          <div class="bg-white dark:bg-[#0b1220] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-200">
-            Hey buddy 👋 Select a subject and a PDF, then choose Summarize, Flashcards, or Quiz.
+    </aside>
+
+    <!-- Main View: Document Reader & Notes -->
+    <section class="lg:col-span-8">
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-xl min-h-[520px] flex flex-col">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-700 gap-3">
+          <div>
+            <h3 id="active-doc-title" class="text-lg font-bold text-white">Select a Study Material</h3>
+            <p id="active-doc-subtitle" class="text-xs text-slate-400">Choose a file from the sidebar to start reading & extracting insights.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="doc-generate-cards-btn" class="px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-300 text-xs font-semibold transition disabled:opacity-50" disabled>
+              ⚡ Flashcards AI
+            </button>
+            <button id="doc-generate-quiz-btn" class="px-3 py-1.5 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 text-purple-300 text-xs font-semibold transition disabled:opacity-50" disabled>
+              🎯 Quiz AI
+            </button>
           </div>
         </div>
+
+        <!-- Reader Container -->
+        <div id="reader-container" class="mt-4 flex-grow flex flex-col justify-center items-center text-center p-8 bg-slate-900/60 rounded-xl border border-slate-800">
+          <div id="reader-empty" class="space-y-3">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto text-2xl border border-indigo-500/20">
+              📖
+            </div>
+            <h4 class="text-slate-300 font-semibold">No material open</h4>
+            <p class="text-xs text-slate-500 max-w-sm">Upload or select a PDF or study note to read it inside SmartStudy and use AI features.</p>
+          </div>
+
+          <!-- PDF iframe viewer -->
+          <iframe id="reader-frame" class="w-full h-[450px] rounded-lg border border-slate-700 bg-white hidden"></iframe>
+
+          <!-- Text Reader View -->
+          <div id="reader-text" class="w-full h-[450px] overflow-y-auto text-left p-4 bg-slate-950 text-slate-200 font-mono text-xs rounded-lg border border-slate-800 whitespace-pre-wrap hidden"></div>
+        </div>
+
       </div>
+    </section>
+  </div>
+
+  <!-- TAB 2: FLASHCARDS SUITE -->
+  <div id="section-flashcards" class="tab-section hidden space-y-6">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-xl">
+      <div>
+        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+          <span>🎴</span> Interactive Flashcards Deck
+        </h3>
+        <p class="text-xs text-slate-400 mt-0.5">Flip cards to test memory, mark mastery, and auto-generate new cards with AI.</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="fc-add-manual-btn" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">
+          + Add Card
+        </button>
+        <button id="fc-ai-generate-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs font-bold shadow-lg shadow-indigo-500/20 hover:opacity-90 transition">
+          ✨ Generate Flashcards from Notes
+        </button>
+      </div>
+    </div>
+
+    <!-- Flashcard Deck Area -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+      
+      <!-- Main Card Display -->
+      <div class="md:col-span-8 flex flex-col items-center">
+        
+        <!-- Deck Stats & Progress Bar -->
+        <div class="w-full max-w-xl mb-4 flex items-center justify-between text-xs text-slate-400">
+          <span id="fc-counter">Card 0 of 0</span>
+          <span id="fc-mastery-text">Mastery: 0%</span>
+        </div>
+        <div class="w-full max-w-xl h-2 bg-slate-800 rounded-full overflow-hidden mb-6 border border-slate-700">
+          <div id="fc-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- 3D Flashcard Box -->
+        <div class="w-full max-w-xl card-perspective mb-6">
+          <div id="flashcard-container" class="flashcard-container">
+            <!-- Front of Card -->
+            <div class="flashcard-front">
+              <div class="flex justify-between items-center text-xs text-indigo-400 font-semibold tracking-wider uppercase">
+                <span id="fc-front-tag">QUESTION</span>
+                <span class="text-slate-400">Click card to flip 🔄</span>
+              </div>
+              <div id="fc-front-text" class="my-auto text-slate-100 text-lg font-bold text-center leading-relaxed">
+                No flashcards created yet for this subject.
+              </div>
+              <div class="text-[11px] text-slate-500 text-center">SmartStudy AI Card</div>
+            </div>
+
+            <!-- Back of Card -->
+            <div class="flashcard-back">
+              <div class="flex justify-between items-center text-xs text-emerald-400 font-semibold tracking-wider uppercase">
+                <span id="fc-back-tag">ANSWER / EXPLANATION</span>
+                <span class="text-slate-400">Click to flip front 🔄</span>
+              </div>
+              <div id="fc-back-text" class="my-auto text-slate-900 dark:text-slate-100 text-base font-medium text-center leading-relaxed">
+                Click 'Generate Flashcards from Notes' to extract cards automatically using AI!
+              </div>
+              <div class="text-[11px] text-slate-500 text-center">SmartStudy AI Card</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="flex items-center gap-3">
+          <button id="fc-prev-btn" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold hover:bg-slate-700 transition">
+            ← Previous
+          </button>
+          <button id="fc-flip-btn" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">
+            Flip Card 🔄
+          </button>
+          <button id="fc-next-btn" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold hover:bg-slate-700 transition">
+            Next →
+          </button>
+        </div>
+
+        <!-- Rating Buttons -->
+        <div class="flex items-center gap-3 mt-4">
+          <button id="fc-mark-mastered" class="px-3.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/30 transition">
+            ✅ Mark Mastered
+          </button>
+          <button id="fc-mark-needs-practice" class="px-3.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold hover:bg-amber-500/30 transition">
+            ⚠️ Needs Practice
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Deck List Drawer -->
+      <div class="md:col-span-4 bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+        <h4 class="font-bold text-white mb-3 text-sm flex items-center justify-between">
+          <span>Card List</span>
+          <button id="fc-clear-all" class="text-xs text-red-400 hover:underline">Clear Deck</button>
+        </h4>
+        <div id="fc-list-items" class="space-y-2 max-h-[380px] overflow-y-auto pr-1 text-xs">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAB 3: QUESTION BANK & QUIZZES -->
+  <div id="section-quizzes" class="tab-section hidden space-y-6">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-xl">
+      <div>
+        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+          <span>📝</span> Question Bank & Practice Test Simulator
+        </h3>
+        <p class="text-xs text-slate-400 mt-0.5">Test your knowledge with AI-generated practice quizzes based on your study materials.</p>
+      </div>
+
+      <button id="quiz-ai-generate-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-600 text-white text-xs font-bold shadow-lg shadow-purple-500/20 hover:opacity-90 transition">
+        ⚡ Generate New Question Bank with AI
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Quiz Player Container -->
+      <div class="lg:col-span-8 bg-slate-800/80 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+        <div id="quiz-empty-state" class="text-center py-12 space-y-3">
+          <div class="w-16 h-16 rounded-2xl bg-purple-500/10 text-purple-400 flex items-center justify-center mx-auto text-2xl border border-purple-500/20">
+            🎯
+          </div>
+          <h4 class="text-lg font-bold text-white">No active quiz</h4>
+          <p class="text-xs text-slate-400 max-w-md mx-auto">Click "Generate New Question Bank with AI" to create a custom practice test from your uploaded notes.</p>
+        </div>
+
+        <div id="quiz-active-container" class="hidden space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+            <div>
+              <span id="quiz-question-num" class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Question 1 of 5</span>
+              <h4 id="quiz-question-title" class="text-base font-bold text-white mt-1">What is the primary concept?</h4>
+            </div>
+            <div id="quiz-score-badge" class="px-3 py-1 rounded-full bg-slate-700 text-xs font-semibold text-slate-300">
+              Score: 0
+            </div>
+          </div>
+
+          <!-- Options Grid -->
+          <div id="quiz-options-grid" class="space-y-3">
+            <!-- Options inserted by JS -->
+          </div>
+
+          <!-- Explanation box -->
+          <div id="quiz-explanation-box" class="p-4 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 hidden">
+            <span class="font-bold text-indigo-400 block mb-1">💡 Explanation:</span>
+            <p id="quiz-explanation-text"></p>
+          </div>
+
+          <!-- Quiz Action Nav -->
+          <div class="flex items-center justify-between pt-2">
+            <button id="quiz-prev-q" class="px-4 py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold hover:bg-slate-600 transition disabled:opacity-50">
+              Previous
+            </button>
+            <button id="quiz-check-answer" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">
+              Submit Answer
+            </button>
+            <button id="quiz-next-q" class="px-4 py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold hover:bg-slate-600 transition disabled:opacity-50">
+              Next Question →
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Results Screen -->
+        <div id="quiz-results-container" class="hidden text-center py-8 space-y-4">
+          <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-500 to-indigo-600 text-white flex items-center justify-center mx-auto text-3xl font-black shadow-xl">
+            <span id="quiz-result-score">80%</span>
+          </div>
+          <h4 class="text-2xl font-bold text-white">Quiz Completed!</h4>
+          <p id="quiz-result-feedback" class="text-sm text-slate-300">Great job! You have demonstrated strong mastery of this material.</p>
+          <div class="flex items-center justify-center gap-3 pt-2">
+            <button id="quiz-retake-btn" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 transition">
+              Re-take Quiz
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Question Bank Repository -->
+      <div class="lg:col-span-4 bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+        <h4 class="font-bold text-white mb-3 text-sm">Saved Question Banks</h4>
+        <div id="quiz-bank-list" class="space-y-2 text-xs">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- ADD SUBJECT MODAL -->
+<div id="add-subject-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <h3 class="text-lg font-bold text-white flex items-center gap-2">
+        <span>📚</span> Add New Subject
+      </h3>
+      <button id="close-subject-modal-btn" class="text-slate-400 hover:text-white p-1 text-lg">✕</button>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1.5">Subject Name</label>
+      <input id="new-subject-name-input" type="text" placeholder="e.g. Quantum Physics, Organic Chemistry, History..." class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl p-3 text-xs focus:outline-none focus:border-indigo-500" />
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-2">Subject Color Tag</label>
+      <div id="color-picker-options" class="flex items-center gap-3">
+        <!-- Color swatches generated by JS -->
+      </div>
+    </div>
+    <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+      <button id="cancel-subject-modal-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">Cancel</button>
+      <button id="save-subject-modal-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/20 transition">Create Subject</button>
     </div>
   </div>
 </div>
+
+<!-- EDIT USER NAME MODAL -->
+<div id="edit-name-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 w-full max-w-sm shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <h3 class="text-base font-bold text-white flex items-center gap-2">
+        <span>👤</span> Edit Your Name
+      </h3>
+      <button id="close-name-modal-btn" class="text-slate-400 hover:text-white p-1 text-lg">✕</button>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1.5">Your Display Name</label>
+      <input id="edit-user-name-input" type="text" placeholder="Enter your name..." class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl p-3 text-xs focus:outline-none focus:border-indigo-500" />
+    </div>
+    <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+      <button id="save-name-modal-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/20 transition">Save Name</button>
+    </div>
+  </div>
+</div>
+
+<!-- buddyAI Drawer Modal -->
+<div id="bot-panel" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex justify-end">
+  <div class="w-full max-w-lg bg-slate-900 border-l border-slate-800 h-full flex flex-col shadow-2xl">
+    
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-bold flex items-center justify-center text-sm shadow-md">
+          bA
+        </div>
+        <div>
+          <h4 class="font-bold text-white text-sm">buddyAI Assistant</h4>
+          <span class="text-[11px] text-emerald-400 flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Context Ready
+          </span>
+        </div>
+      </div>
+      <button id="bot-close-btn" class="text-slate-400 hover:text-white p-1 text-lg">✕</button>
+    </div>
+
+    <!-- Context Bar -->
+    <div class="px-4 py-2 bg-slate-950/50 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400">
+      <span>Context: <strong id="bot-context-name" class="text-indigo-300">General</strong></span>
+      <button id="bot-clear-chat" class="hover:text-red-400 text-[11px]">Clear Chat</button>
+    </div>
+
+    <!-- Chat Messages Scroll Area -->
+    <div id="bot-output" class="flex-grow p-4 overflow-y-auto space-y-3 text-xs">
+      <div class="flex items-start gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-[11px] shrink-0">bA</div>
+        <div class="bg-slate-800 border border-slate-700/80 rounded-2xl rounded-tl-none p-3 text-slate-200 leading-relaxed max-w-[85%]">
+          Hello buddy! 👋 I'm your AI study assistant. I can summarize your study material, answer questions, generate flashcards, or create practice quizzes for you!
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Action Chips -->
+    <div class="p-2 border-t border-slate-800/80 bg-slate-900/50 flex gap-1.5 overflow-x-auto text-[11px] whitespace-nowrap px-4">
+      <button data-action="summarize" class="bot-action-chip px-2.5 py-1 rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-600/40">
+        📝 Summarize Note
+      </button>
+      <button data-action="flashcards" class="bot-action-chip px-2.5 py-1 rounded-lg bg-purple-600/20 border border-purple-500/30 text-purple-300 hover:bg-purple-600/40">
+        🎴 Make 5 Flashcards
+      </button>
+      <button data-action="quiz" class="bot-action-chip px-2.5 py-1 rounded-lg bg-emerald-600/20 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-600/40">
+        🎯 Build Quiz
+      </button>
+      <button data-action="explain" class="bot-action-chip px-2.5 py-1 rounded-lg bg-amber-600/20 border border-amber-500/30 text-amber-300 hover:bg-amber-600/40">
+        💡 Explain Simply
+      </button>
+    </div>
+
+    <!-- Input Form -->
+    <div class="p-3 border-t border-slate-800 bg-slate-900">
+      <form id="bot-form" class="flex gap-2">
+        <input id="bot-input" type="text" placeholder="Ask buddyAI a question about your study material..." class="flex-grow bg-slate-800 text-white placeholder-slate-500 text-xs rounded-xl px-3 py-2.5 border border-slate-700 focus:outline-none focus:border-indigo-500" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md transition">
+          Send
+        </button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
 <script>
-// Recent uploads removed
+// Main Application State
+const STATE = {
+  subjectsKey: 'smartstudy_subjects_v2',
+  subjects: [],
+  activeSubjectId: null,
+  activeDoc: null,
+  flashcards: [],
+  activeCardIndex: 0,
+  activeQuiz: null,
+};
 
-// Subjects state
-const subjectsKey = 'smartstudy_subjects_v1';
-let subjects = JSON.parse(localStorage.getItem(subjectsKey)) || [];
-let activeSubjectId = null;
+// Colors Palette for Subjects
+const PALETTE = ['#6366f1', '#06b6d4', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
+let selectedSubjectColor = PALETTE[0];
 
-// UI elements for subjects
+// Load saved data
+function loadState() {
+  const saved = localStorage.getItem(STATE.subjectsKey);
+  if (saved) {
+    try { STATE.subjects = JSON.parse(saved); } catch(e){}
+  }
+  if (!STATE.subjects || STATE.subjects.length === 0) {
+    STATE.subjects = [
+      {
+        id: 'sub_cs101',
+        name: 'Computer Science & AI',
+        color: '#6366f1',
+        files: [],
+        flashcards: [
+          { id: 'c1', front: 'What is Artificial Intelligence?', back: 'Artificial Intelligence (AI) is the simulation of human intelligence processes by machines and computer systems.', category: 'Basics', mastered: false },
+          { id: 'c2', front: 'Define Machine Learning.', back: 'Machine Learning is a subset of AI focused on building systems that learn and improve performance from data.', category: 'ML', mastered: true }
+        ],
+        quizzes: []
+      },
+      {
+        id: 'sub_phys',
+        name: 'Physics & Engineering',
+        color: '#06b6d4',
+        files: [],
+        flashcards: [],
+        quizzes: []
+      }
+    ];
+    saveState();
+  }
+  STATE.activeSubjectId = STATE.subjects[0].id;
+}
+
+function saveState() {
+  localStorage.setItem(STATE.subjectsKey, JSON.stringify(STATE.subjects));
+}
+
+function getActiveSubject() {
+  return STATE.subjects.find(s => s.id === STATE.activeSubjectId) || STATE.subjects[0];
+}
+
+// User Name Management
+function getUserName() {
+  return localStorage.getItem('studyBuddyUserName') || 
+         localStorage.getItem('userName') || 
+         localStorage.getItem('user_name') || 
+         'User_name';
+}
+
+function updateUserNameUI() {
+  const name = getUserName();
+  const displayNameEl = document.getElementById('user-display-name');
+  if (displayNameEl) displayNameEl.textContent = name;
+}
+
+function openEditNameModal() {
+  const modal = document.getElementById('edit-name-modal');
+  const input = document.getElementById('edit-user-name-input');
+  input.value = getUserName();
+  modal.classList.remove('hidden');
+}
+
+function closeEditNameModal() {
+  document.getElementById('edit-name-modal').classList.add('hidden');
+}
+
+document.getElementById('save-name-modal-btn').addEventListener('click', () => {
+  const input = document.getElementById('edit-user-name-input');
+  const newName = input.value.trim() || 'User_name';
+  localStorage.setItem('studyBuddyUserName', newName);
+  updateUserNameUI();
+  closeEditNameModal();
+});
+
+document.getElementById('close-name-modal-btn').addEventListener('click', closeEditNameModal);
+document.getElementById('user-display-name').addEventListener('click', openEditNameModal);
+document.getElementById('profile-edit-name-btn').addEventListener('click', openEditNameModal);
+
+// Navigation Tabs
+const tabs = {
+  materialsBtn: document.getElementById('tab-materials-btn'),
+  flashcardsBtn: document.getElementById('tab-flashcards-btn'),
+  quizzesBtn: document.getElementById('tab-quizzes-btn'),
+  materialsSec: document.getElementById('section-materials'),
+  flashcardsSec: document.getElementById('section-flashcards'),
+  quizzesSec: document.getElementById('section-quizzes'),
+};
+
+function switchTab(target) {
+  [tabs.materialsBtn, tabs.flashcardsBtn, tabs.quizzesBtn].forEach(b => {
+    b.classList.remove('active', 'bg-indigo-600', 'text-white');
+    b.classList.add('text-slate-300');
+  });
+  [tabs.materialsSec, tabs.flashcardsSec, tabs.quizzesSec].forEach(s => s.classList.add('hidden'));
+
+  if (target === 'materials') {
+    tabs.materialsBtn.classList.add('active', 'bg-indigo-600', 'text-white');
+    tabs.materialsSec.classList.remove('hidden');
+  } else if (target === 'flashcards') {
+    tabs.flashcardsBtn.classList.add('active', 'bg-indigo-600', 'text-white');
+    tabs.flashcardsSec.classList.remove('hidden');
+    renderFlashcardsUI();
+  } else if (target === 'quizzes') {
+    tabs.quizzesBtn.classList.add('active', 'bg-indigo-600', 'text-white');
+    tabs.quizzesSec.classList.remove('hidden');
+    renderQuizUI();
+  }
+}
+
+tabs.materialsBtn.addEventListener('click', () => switchTab('materials'));
+tabs.flashcardsBtn.addEventListener('click', () => switchTab('flashcards'));
+tabs.quizzesBtn.addEventListener('click', () => switchTab('quizzes'));
+
+// Header Subject Select
+const headerSubjectSelect = document.getElementById('header-subject-select');
+function renderHeaderSubjectSelect() {
+  headerSubjectSelect.innerHTML = '';
+  STATE.subjects.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = s.name;
+    if (s.id === STATE.activeSubjectId) opt.selected = true;
+    headerSubjectSelect.appendChild(opt);
+  });
+}
+headerSubjectSelect.addEventListener('change', (e) => {
+  setActiveSubject(e.target.value);
+});
+
+// Render Subjects List
 const subjectsList = document.getElementById('subjects-list');
-const addSubjectBtn = document.getElementById('add-subject-btn');
-const subjectTitle = document.getElementById('subject-title');
+function renderSubjectsUI() {
+  subjectsList.innerHTML = '';
+  STATE.subjects.forEach(s => {
+    const li = document.createElement('li');
+    const isActive = s.id === STATE.activeSubjectId;
+    li.className = `flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition text-xs ${isActive ? 'bg-indigo-600/20 border border-indigo-500/40 text-white font-semibold' : 'hover:bg-slate-700/50 text-slate-300'}`;
+    li.innerHTML = `
+      <div class="flex items-center gap-2.5 flex-grow truncate" onclick="window.setActiveSubject('${s.id}')">
+        <span class="w-3 h-3 rounded-full shrink-0 shadow-sm" style="background:${s.color}"></span>
+        <span class="truncate font-medium">${s.name}</span>
+      </div>
+      <button onclick="window.deleteSubject('${s.id}')" class="text-slate-500 hover:text-red-400 px-1.5 py-0.5 text-xs rounded transition" title="Delete Subject">✕</button>
+    `;
+    subjectsList.appendChild(li);
+  });
+  renderHeaderSubjectSelect();
+  renderMaterialsUI();
+}
+
+window.setActiveSubject = function(id) {
+  STATE.activeSubjectId = id;
+  STATE.activeDoc = null;
+  renderSubjectsUI();
+  renderReaderUI();
+};
+
+window.deleteSubject = function(id) {
+  if (STATE.subjects.length <= 1) {
+    alert('At least one subject must remain.');
+    return;
+  }
+  if (!confirm('Delete this subject and its materials?')) return;
+  STATE.subjects = STATE.subjects.filter(s => s.id !== id);
+  saveState();
+  window.setActiveSubject(STATE.subjects[0].id);
+};
+
+// ADD NEW SUBJECT MODAL LOGIC
+function openAddSubjectModal() {
+  const modal = document.getElementById('add-subject-modal');
+  const input = document.getElementById('new-subject-name-input');
+  input.value = '';
+  
+  // Render color swatches
+  const colorContainer = document.getElementById('color-picker-options');
+  colorContainer.innerHTML = '';
+  selectedSubjectColor = PALETTE[0];
+
+  PALETTE.forEach((col, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `w-7 h-7 rounded-full border-2 transition ${idx === 0 ? 'border-white scale-110' : 'border-transparent hover:scale-105'}`;
+    btn.style.backgroundColor = col;
+    btn.onclick = () => {
+      selectedSubjectColor = col;
+      Array.from(colorContainer.children).forEach(c => c.classList.replace('border-white', 'border-transparent'));
+      btn.classList.replace('border-transparent', 'border-white');
+    };
+    colorContainer.appendChild(btn);
+  });
+
+  modal.classList.remove('hidden');
+  input.focus();
+}
+
+function closeAddSubjectModal() {
+  document.getElementById('add-subject-modal').classList.add('hidden');
+}
+
+document.getElementById('add-subject-btn').addEventListener('click', openAddSubjectModal);
+document.getElementById('close-subject-modal-btn').addEventListener('click', closeAddSubjectModal);
+document.getElementById('cancel-subject-modal-btn').addEventListener('click', closeAddSubjectModal);
+
+document.getElementById('save-subject-modal-btn').addEventListener('click', () => {
+  const input = document.getElementById('new-subject-name-input');
+  const name = input.value.trim();
+  if (!name) {
+    alert('Please enter a subject name.');
+    return;
+  }
+
+  const newSub = {
+    id: 'sub_' + Date.now(),
+    name: name,
+    color: selectedSubjectColor,
+    files: [],
+    flashcards: [],
+    quizzes: []
+  };
+
+  STATE.subjects.push(newSub);
+  saveState();
+  closeAddSubjectModal();
+  window.setActiveSubject(newSub.id);
+});
+
+// Materials & Upload Handlers
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('subject-file-input');
 const attachmentsList = document.getElementById('attachments-list');
 const attachmentsCount = document.getElementById('attachments-count');
-const attachPdfBtn = document.getElementById('attach-pdf-btn');
-const subjectFileInput = document.getElementById('subject-file-input');
-const pdfViewer = document.getElementById('pdf-viewer');
-const pdfFrame = document.getElementById('pdf-frame');
 
-function saveSubjects() {
-  localStorage.setItem(subjectsKey, JSON.stringify(subjects));
-}
+dropzone.addEventListener('click', () => fileInput.click());
 
-function renderSubjects() {
-  subjectsList.innerHTML = '';
-  if (subjects.length === 0) {
-    const li = document.createElement('li');
-    li.className = 'text-slate-500 dark:text-slate-400 text-sm';
-    li.textContent = 'No subjects yet. Click + Add.';
-    subjectsList.appendChild(li);
-    subjectTitle.textContent = 'Select a subject';
-    attachmentsList.innerHTML = '';
-    attachmentsCount.textContent = '';
-    attachPdfBtn.disabled = true;
-    return;
-  }
-  subjects.forEach((s) => {
-    const li = document.createElement('li');
-    li.className = `flex items-center justify-between py-2 px-3 rounded-lg cursor-pointer ${s.id===activeSubjectId? 'bg-[var(--primary-color)]/10' : 'hover:bg-[var(--primary-color)]/5 dark:hover:bg-[var(--primary-color)]/10'}`;
-    li.dataset.id = s.id;
-    li.innerHTML = `
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full" style="background:${s.color}"></span>
-        <span class="text-slate-800 dark:text-slate-200">${s.name}</span>
-      </div>
-      <button class="text-xs text-red-500 hover:underline subject-delete" data-id="${s.id}">Delete</button>
-    `;
-    subjectsList.appendChild(li);
-  });
-}
-
-function setActiveSubject(id) {
-  activeSubjectId = id;
-  const subject = subjects.find(s => s.id === id);
-  if (!subject) return;
-  subjectTitle.textContent = subject.name;
-  attachPdfBtn.disabled = false;
-  renderAttachments(subject);
-  renderSubjects();
-}
-
-function renderAttachments(subject){
-  attachmentsList.innerHTML = '';
-  attachmentsCount.textContent = `${subject.files.length}/5 attached`;
-  subject.files.forEach((f, idx)=>{
-    const card = document.createElement('div');
-    card.className = 'border border-slate-200 dark:border-slate-700 rounded-lg p-3 bg-slate-50 dark:bg-[#0b1220]';
-    card.innerHTML = `
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <div class="font-semibold text-slate-800 dark:text-slate-100">${f.name}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">${(f.size/1024).toFixed(1)} KB</div>
-        </div>
-        <div class="flex gap-2">
-          <button class="text-[var(--primary-color)] text-sm underline attachment-open" data-index="${idx}">Open</button>
-          <button class="text-red-500 text-sm underline attachment-delete" data-index="${idx}">Remove</button>
-        </div>
-      </div>
-    `;
-    attachmentsList.appendChild(card);
-  });
-  if(subject.files.length>=5){
-    attachPdfBtn.disabled = true;
-  }
-}
-
-function randomColor(){
-  const palette = ['#f97316','#22c55e','#06b6d4','#a855f7','#ef4444','#0ea5e9'];
-  return palette[Math.floor(Math.random()*palette.length)];
-}
-
-addSubjectBtn.addEventListener('click', ()=>{
-  const name = prompt('Subject name?');
-  if(!name) return;
-  const id = 's_'+Date.now();
-  subjects.push({id, name, color: randomColor(), files: []});
-  saveSubjects();
-  renderSubjects();
-  setActiveSubject(id);
-});
-
-subjectsList.addEventListener('click', (e)=>{
-  const delBtn = e.target.closest('.subject-delete');
-  if(delBtn){
-    const id = delBtn.dataset.id;
-    subjects = subjects.filter(s=>s.id!==id);
-    if(activeSubjectId===id) activeSubjectId = null;
-    saveSubjects();
-    renderSubjects();
-    return;
-  }
-  const li = e.target.closest('li[data-id]');
-  if(li){
-    setActiveSubject(li.dataset.id);
-  }
-});
-
-attachPdfBtn.addEventListener('click', ()=>{
-  if(!activeSubjectId) return;
-  subjectFileInput.click();
-});
-
-subjectFileInput.addEventListener('change', (e)=>{
+fileInput.addEventListener('change', async (e) => {
   const files = Array.from(e.target.files || []);
-  if(!activeSubjectId || files.length===0) return;
-  const subject = subjects.find(s=>s.id===activeSubjectId);
-  if(!subject) return;
-  const remaining = 5 - subject.files.length;
-  const toAdd = files.slice(0, remaining).map(f=>({
-    name: f.name,
-    size: f.size,
-    url: URL.createObjectURL(f)
-  }));
-  subject.files.push(...toAdd);
-  saveSubjects();
-  renderAttachments(subject);
-  e.target.value = '';
-});
-
-attachmentsList.addEventListener('click', (e)=>{
-  const openBtn = e.target.closest('.attachment-open');
-  const delBtn = e.target.closest('.attachment-delete');
-  const subject = subjects.find(s=>s.id===activeSubjectId);
-  if(!subject) return;
-  if(openBtn){
-    const idx = +openBtn.dataset.index;
-    const file = subject.files[idx];
-    pdfFrame.src = file.url;
-    pdfViewer.classList.remove('hidden');
-  }
-  if(delBtn){
-    const idx = +delBtn.dataset.index;
-    subject.files.splice(idx,1);
-    saveSubjects();
-    renderAttachments(subject);
-  }
-});
-
-// Bot UI
-const botLauncher = document.getElementById('bot-launcher');
-const botPanel = document.getElementById('bot-panel');
-const botClose = document.getElementById('bot-close');
-const botSubject = document.getElementById('bot-subject');
-const botFile = document.getElementById('bot-file');
-const botOutput = document.getElementById('bot-output');
-
-// Chat helpers
-function appendBotMessage(contentHtml){
-  const wrap = document.createElement('div');
-  wrap.className = 'flex items-start gap-2';
-  wrap.innerHTML = `
-    <div class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-xs flex items-center justify-center font-bold mt-0.5">bA</div>
-    <div class="bg-white dark:bg-[#0b1220] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-200">${contentHtml}</div>
-  `;
-  botOutput.appendChild(wrap);
-  botOutput.scrollTop = botOutput.scrollHeight;
-}
-
-function appendSystemMessage(text){
-  const wrap = document.createElement('div');
-  wrap.className = 'flex items-center justify-center';
-  wrap.innerHTML = `<div class="text-xs text-slate-500 dark:text-slate-400">${text}</div>`;
-  botOutput.appendChild(wrap);
-  botOutput.scrollTop = botOutput.scrollHeight;
-}
-
-function refreshBotSelectors(){
-  // subjects
-  botSubject.innerHTML = '';
-  subjects.forEach(s=>{
-    const opt = document.createElement('option');
-    opt.value = s.id; opt.textContent = s.name; botSubject.appendChild(opt);
-  });
-  // files for selected subject
-  const s = subjects.find(x=>x.id===botSubject.value) || subjects[0];
-  botFile.innerHTML = '';
-  if(s){
-    s.files.forEach((f, i)=>{
-      const opt = document.createElement('option');
-      opt.value = i; opt.textContent = f.name; botFile.appendChild(opt);
-    });
-  }
-}
-
-botLauncher.addEventListener('click', ()=>{
-  botPanel.classList.toggle('hidden');
-  refreshBotSelectors();
-});
-
-botClose.addEventListener('click', ()=> botPanel.classList.add('hidden'));
-
-botSubject.addEventListener('change', refreshBotSelectors);
-
-document.querySelectorAll('.bot-action').forEach(btn=>{
-  btn.addEventListener('click', async ()=>{
-    const action = btn.dataset.action;
-    const s = subjects.find(x=>x.id===botSubject.value);
-    if(!s){ botOutput.textContent = 'Please add a subject first.'; return; }
-    const fIdx = parseInt(botFile.value||'0',10);
-    const file = s.files[fIdx];
-    if(!file){ botOutput.textContent = 'Please attach a PDF for this subject.'; return; }
-
-    appendSystemMessage('buddyAI is thinking...');
-
-    // Backend call placeholder
-    try{
-      const resp = await fetch('/api/bot', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ action, subjectId: s.id, fileName: file.name, fileUrl: file.url })
-      });
-      if(!resp.ok) throw new Error('Network response was not ok');
-      const data = await resp.json();
-      const inner = (data.html || data.text || JSON.stringify(data));
-      let greeting;
-      if (action === 'summarize') {
-        greeting = `Hey buddy — here's a concise summary for <b>${file.name}</b>:`;
-      } else if (action === 'flashcards') {
-        greeting = `Hey buddy — here are some flashcards for <b>${file.name}</b>:`;
-      } else {
-        greeting = `Hey buddy — here's a quick quiz for <b>${file.name}</b>:`;
+  if (!files.length) return;
+  
+  const subject = getActiveSubject();
+  for (const file of files) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (data.status === 'success') {
+        subject.files.push({
+          name: data.fileName,
+          size: data.size,
+          url: data.fileUrl,
+          text: data.text || ''
+        });
       }
-      appendBotMessage(`${greeting}<div class="mt-2">${inner}</div>`);
-    }catch(err){
-      console.error('buddyAI request failed', err);
-      // Fallback: simple client-side placeholder
-      if(action==='summarize') appendBotMessage(`Hey buddy — here's a quick summary for <b>${file.name}</b>:<ul class="list-disc pl-4 mt-2"><li>Point 1</li><li>Point 2</li><li>Point 3</li></ul>`);
-      if(action==='flashcards') appendBotMessage(`Hey buddy — try these flashcards:<div class="mt-2"><ul class="list-disc pl-4"><li><b>Q:</b> Card 1<br/><b>A:</b> Answer</li><li><b>Q:</b> Card 2<br/><b>A:</b> Answer</li></ul></div>`);
-      if(action==='quiz') appendBotMessage(`Hey buddy — here’s a short quiz:<div class="mt-2"><ol class="list-decimal pl-4"><li>Question 1</li><li>Question 2</li><li>Question 3</li></ol></div>`);
+    } catch(err) {
+      console.error('Upload error:', err);
+      subject.files.push({
+        name: file.name,
+        size: file.size,
+        url: URL.createObjectURL(file),
+        text: ''
+      });
+    }
+  }
+  saveState();
+  renderMaterialsUI();
+  fileInput.value = '';
+});
+
+function renderMaterialsUI() {
+  const subject = getActiveSubject();
+  attachmentsList.innerHTML = '';
+  attachmentsCount.textContent = `${subject.files.length} files`;
+
+  if (subject.files.length === 0) {
+    attachmentsList.innerHTML = '<div class="text-xs text-slate-500 text-center py-2">No files attached yet.</div>';
+    return;
+  }
+
+  subject.files.forEach((f, idx) => {
+    const div = document.createElement('div');
+    div.className = 'flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-700/60 text-xs';
+    div.innerHTML = `
+      <div class="truncate max-w-[170px]">
+        <div class="font-semibold text-slate-200 truncate">${f.name}</div>
+        <div class="text-[10px] text-slate-500">${(f.size/1024).toFixed(1)} KB</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="window.openMaterial(${idx})" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 font-semibold">Open</button>
+        <button onclick="window.deleteMaterial(${idx})" class="text-red-400 hover:text-red-300 p-1">✕</button>
+      </div>
+    `;
+    attachmentsList.appendChild(div);
+  });
+}
+
+window.openMaterial = function(idx) {
+  const subject = getActiveSubject();
+  const file = subject.files[idx];
+  if (!file) return;
+  STATE.activeDoc = file;
+  renderReaderUI();
+};
+
+window.deleteMaterial = function(idx) {
+  const subject = getActiveSubject();
+  subject.files.splice(idx, 1);
+  STATE.activeDoc = null;
+  saveState();
+  renderMaterialsUI();
+  renderReaderUI();
+};
+
+// Reader UI
+const readerEmpty = document.getElementById('reader-empty');
+const readerFrame = document.getElementById('reader-frame');
+const readerText = document.getElementById('reader-text');
+const activeDocTitle = document.getElementById('active-doc-title');
+const activeDocSubtitle = document.getElementById('active-doc-subtitle');
+const docGenerateCardsBtn = document.getElementById('doc-generate-cards-btn');
+const docGenerateQuizBtn = document.getElementById('doc-generate-quiz-btn');
+
+function renderReaderUI() {
+  if (!STATE.activeDoc) {
+    activeDocTitle.textContent = 'Select a Study Material';
+    activeDocSubtitle.textContent = 'Choose a file from the sidebar to start reading & extracting insights.';
+    readerEmpty.classList.remove('hidden');
+    readerFrame.classList.add('hidden');
+    readerText.classList.add('hidden');
+    docGenerateCardsBtn.disabled = true;
+    docGenerateQuizBtn.disabled = true;
+    return;
+  }
+
+  const doc = STATE.activeDoc;
+  activeDocTitle.textContent = doc.name;
+  activeDocSubtitle.textContent = `Attached under ${getActiveSubject().name}`;
+  docGenerateCardsBtn.disabled = false;
+  docGenerateQuizBtn.disabled = false;
+
+  readerEmpty.classList.add('hidden');
+
+  if (doc.name.endsWith('.pdf')) {
+    readerFrame.src = doc.url;
+    readerFrame.classList.remove('hidden');
+    readerText.classList.add('hidden');
+  } else {
+    readerFrame.classList.add('hidden');
+    readerText.textContent = doc.text || 'No text extracted for this file.';
+    readerText.classList.remove('hidden');
+  }
+}
+
+// --- FLASHCARDS SECTION ---
+const fcContainer = document.getElementById('flashcard-container');
+const fcFrontText = document.getElementById('fc-front-text');
+const fcBackText = document.getElementById('fc-back-text');
+const fcFrontTag = document.getElementById('fc-front-tag');
+const fcBackTag = document.getElementById('fc-back-tag');
+const fcCounter = document.getElementById('fc-counter');
+const fcMasteryText = document.getElementById('fc-mastery-text');
+const fcProgressBar = document.getElementById('fc-progress-bar');
+const fcListItems = document.getElementById('fc-list-items');
+
+function getSubjectFlashcards() {
+  const s = getActiveSubject();
+  if (!s.flashcards) s.flashcards = [];
+  return s.flashcards;
+}
+
+function renderFlashcardsUI() {
+  const cards = getSubjectFlashcards();
+  if (STATE.activeCardIndex >= cards.length) STATE.activeCardIndex = Math.max(0, cards.length - 1);
+
+  fcContainer.classList.remove('flipped');
+
+  if (cards.length === 0) {
+    fcCounter.textContent = 'Card 0 of 0';
+    fcMasteryText.textContent = 'Mastery: 0%';
+    fcProgressBar.style.width = '0%';
+    fcFrontText.textContent = 'No flashcards created yet for this subject.';
+    fcBackText.textContent = "Click 'Generate Flashcards from Notes' to build cards automatically!";
+    fcFrontTag.textContent = 'NOTICE';
+    fcBackTag.textContent = 'AI GENERATOR';
+    fcListItems.innerHTML = '<div class="text-slate-500 text-center py-2">No cards in deck.</div>';
+    return;
+  }
+
+  const current = cards[STATE.activeCardIndex];
+  fcCounter.textContent = `Card ${STATE.activeCardIndex + 1} of ${cards.length}`;
+  
+  const masteredCount = cards.filter(c => c.mastered).length;
+  const pct = Math.round((masteredCount / cards.length) * 100);
+  fcMasteryText.textContent = `Mastery: ${pct}% (${masteredCount}/${cards.length})`;
+  fcProgressBar.style.width = `${pct}%`;
+
+  fcFrontTag.textContent = current.category || 'QUESTION';
+  fcFrontText.textContent = current.front;
+  fcBackTag.textContent = current.mastered ? 'MASTERED ✅' : 'ANSWER / EXPLANATION';
+  fcBackText.textContent = current.back;
+
+  fcListItems.innerHTML = '';
+  cards.forEach((c, idx) => {
+    const div = document.createElement('div');
+    const isCurrent = idx === STATE.activeCardIndex;
+    div.className = `p-2 rounded-xl cursor-pointer flex items-center justify-between border ${isCurrent ? 'bg-indigo-600/30 border-indigo-500 text-white font-semibold' : 'bg-slate-900/50 border-slate-700/60 text-slate-300 hover:bg-slate-700/40'}`;
+    div.onclick = () => { STATE.activeCardIndex = idx; renderFlashcardsUI(); };
+    div.innerHTML = `
+      <div class="truncate max-w-[180px]">
+        <div class="truncate">${c.front}</div>
+        <div class="text-[10px] text-slate-400">${c.category || 'Card'}</div>
+      </div>
+      <span class="text-[10px] ${c.mastered ? 'text-emerald-400' : 'text-slate-500'}">${c.mastered ? '✓' : '•'}</span>
+    `;
+    fcListItems.appendChild(div);
+  });
+}
+
+fcContainer.addEventListener('click', () => {
+  fcContainer.classList.toggle('flipped');
+});
+document.getElementById('fc-flip-btn').addEventListener('click', () => {
+  fcContainer.classList.toggle('flipped');
+});
+
+document.getElementById('fc-next-btn').addEventListener('click', () => {
+  const cards = getSubjectFlashcards();
+  if (cards.length === 0) return;
+  STATE.activeCardIndex = (STATE.activeCardIndex + 1) % cards.length;
+  renderFlashcardsUI();
+});
+
+document.getElementById('fc-prev-btn').addEventListener('click', () => {
+  const cards = getSubjectFlashcards();
+  if (cards.length === 0) return;
+  STATE.activeCardIndex = (STATE.activeCardIndex - 1 + cards.length) % cards.length;
+  renderFlashcardsUI();
+});
+
+document.getElementById('fc-mark-mastered').addEventListener('click', () => {
+  const cards = getSubjectFlashcards();
+  if (!cards[STATE.activeCardIndex]) return;
+  cards[STATE.activeCardIndex].mastered = true;
+  saveState();
+  renderFlashcardsUI();
+});
+
+document.getElementById('fc-mark-needs-practice').addEventListener('click', () => {
+  const cards = getSubjectFlashcards();
+  if (!cards[STATE.activeCardIndex]) return;
+  cards[STATE.activeCardIndex].mastered = false;
+  saveState();
+  renderFlashcardsUI();
+});
+
+document.getElementById('fc-add-manual-btn').addEventListener('click', () => {
+  const front = prompt('Enter Card Front (Question/Term):');
+  if (!front) return;
+  const back = prompt('Enter Card Back (Answer/Definition):');
+  if (!back) return;
+  
+  const cards = getSubjectFlashcards();
+  cards.push({
+    id: 'c_' + Date.now(),
+    front: front.trim(),
+    back: back.trim(),
+    category: 'Custom Card',
+    mastered: false
+  });
+  saveState();
+  STATE.activeCardIndex = cards.length - 1;
+  renderFlashcardsUI();
+});
+
+document.getElementById('fc-clear-all').addEventListener('click', () => {
+  if (!confirm('Clear all flashcards in this subject?')) return;
+  const s = getActiveSubject();
+  s.flashcards = [];
+  saveState();
+  renderFlashcardsUI();
+});
+
+async function generateFlashcardsWithAI() {
+  const doc = STATE.activeDoc;
+  const subject = getActiveSubject();
+  const docText = doc ? doc.text : '';
+  const docName = doc ? doc.name : subject.name;
+
+  openBotDrawer();
+  appendBotSystemMessage(`⏳ Generating AI Flashcards for <strong>${docName}</strong>...`);
+
+  try {
+    const res = await fetch('/api/bot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'flashcards',
+        subjectId: subject.id,
+        fileName: docName,
+        text: docText
+      })
+    });
+    const data = await res.json();
+    
+    if (data.flashcards && Array.isArray(data.flashcards) && data.flashcards.length > 0) {
+      if (!subject.flashcards) subject.flashcards = [];
+      subject.flashcards.push(...data.flashcards);
+      saveState();
+      switchTab('flashcards');
+      renderFlashcardsUI();
+      appendBotMessage(`✨ Successfully generated ${data.flashcards.length} new flashcards for ${docName}!`);
+    } else if (data.html) {
+      appendBotMessage(`<strong>Flashcards Result:</strong><br/>${data.html}`);
+    }
+  } catch(err) {
+    appendBotMessage('❌ Failed to generate flashcards. Please try again.');
+  }
+}
+
+document.getElementById('fc-ai-generate-btn').addEventListener('click', generateFlashcardsWithAI);
+docGenerateCardsBtn.addEventListener('click', generateFlashcardsWithAI);
+
+
+// --- QUESTION BANK & QUIZ SIMULATOR SECTION ---
+const quizEmpty = document.getElementById('quiz-empty-state');
+const quizActive = document.getElementById('quiz-active-container');
+const quizResults = document.getElementById('quiz-results-container');
+
+const quizQNum = document.getElementById('quiz-question-num');
+const quizQTitle = document.getElementById('quiz-question-title');
+const quizScoreBadge = document.getElementById('quiz-score-badge');
+const quizOptionsGrid = document.getElementById('quiz-options-grid');
+const quizExpBox = document.getElementById('quiz-explanation-box');
+const quizExpText = document.getElementById('quiz-explanation-text');
+
+function getSubjectQuizzes() {
+  const s = getActiveSubject();
+  if (!s.quizzes) s.quizzes = [];
+  return s.quizzes;
+}
+
+function renderQuizUI() {
+  const bankList = document.getElementById('quiz-bank-list');
+  const quizzes = getSubjectQuizzes();
+
+  bankList.innerHTML = '';
+  if (quizzes.length === 0) {
+    bankList.innerHTML = '<div class="text-slate-500 text-center py-2">No question banks generated yet.</div>';
+  } else {
+    quizzes.forEach((q, idx) => {
+      const div = document.createElement('div');
+      div.className = 'p-3 rounded-xl bg-slate-900/60 border border-slate-700/60 flex items-center justify-between';
+      div.innerHTML = `
+        <div>
+          <div class="font-semibold text-white truncate max-w-[160px]">${q.title}</div>
+          <div class="text-[10px] text-slate-400">${q.questions.length} Questions</div>
+        </div>
+        <button onclick="window.startQuiz(${idx})" class="px-3 py-1 rounded-lg bg-purple-600/30 text-purple-300 hover:bg-purple-600/50 font-semibold text-xs">Start</button>
+      `;
+      bankList.appendChild(div);
+    });
+  }
+
+  if (!STATE.activeQuiz) {
+    quizEmpty.classList.remove('hidden');
+    quizActive.classList.add('hidden');
+    quizResults.classList.add('hidden');
+    return;
+  }
+
+  renderQuizQuestion();
+}
+
+window.startQuiz = function(quizIdx) {
+  const quizzes = getSubjectQuizzes();
+  const qObj = quizzes[quizIdx];
+  if (!qObj) return;
+
+  STATE.activeQuiz = {
+    title: qObj.title,
+    questions: qObj.questions,
+    currentIndex: 0,
+    score: 0,
+    userAnswers: {}
+  };
+
+  quizEmpty.classList.add('hidden');
+  quizResults.classList.add('hidden');
+  quizActive.classList.remove('hidden');
+  renderQuizQuestion();
+};
+
+function renderQuizQuestion() {
+  const quiz = STATE.activeQuiz;
+  if (!quiz) return;
+
+  const currentQ = quiz.questions[quiz.currentIndex];
+  quizQNum.textContent = `Question ${quiz.currentIndex + 1} of ${quiz.questions.length}`;
+  quizQTitle.textContent = currentQ.question;
+  quizScoreBadge.textContent = `Score: ${quiz.score}/${quiz.questions.length}`;
+
+  const savedAnswer = quiz.userAnswers[quiz.currentIndex];
+
+  quizOptionsGrid.innerHTML = '';
+  currentQ.options.forEach((opt, idx) => {
+    const optDiv = document.createElement('div');
+    let stateClass = 'border-slate-700 bg-slate-900 hover:border-indigo-500/60 text-slate-200';
+    
+    if (savedAnswer) {
+      if (idx === currentQ.answerIndex) {
+        stateClass = 'border-emerald-500 bg-emerald-500/20 text-emerald-300 font-semibold';
+      } else if (idx === savedAnswer.selectedIdx) {
+        stateClass = 'border-red-500 bg-red-500/20 text-red-300 font-semibold';
+      }
+    }
+
+    optDiv.className = `quiz-option p-3.5 rounded-xl border text-xs cursor-pointer flex items-center justify-between transition ${stateClass}`;
+    optDiv.innerHTML = `
+      <span><strong>${chr(65+idx)}.</strong> ${opt}</span>
+      ${savedAnswer && idx === currentQ.answerIndex ? '<span class="text-emerald-400">✓ Correct</span>' : ''}
+    `;
+    
+    if (!savedAnswer) {
+      optDiv.onclick = () => selectQuizOption(idx);
+    }
+    quizOptionsGrid.appendChild(optDiv);
+  });
+
+  if (savedAnswer) {
+    quizExpBox.classList.remove('hidden');
+    quizExpText.textContent = currentQ.explanation || 'Based on study material content.';
+  } else {
+    quizExpBox.classList.add('hidden');
+  }
+
+  document.getElementById('quiz-prev-q').disabled = quiz.currentIndex === 0;
+  document.getElementById('quiz-next-q').disabled = quiz.currentIndex === quiz.questions.length - 1;
+}
+
+function chr(code) { return String.fromCharCode(code); }
+
+let selectedOptIdx = null;
+function selectQuizOption(idx) {
+  selectedOptIdx = idx;
+  const opts = quizOptionsGrid.children;
+  for (let i = 0; i < opts.length; i++) {
+    opts[i].classList.remove('border-indigo-500', 'bg-indigo-600/20');
+    if (i === idx) {
+      opts[i].classList.add('border-indigo-500', 'bg-indigo-600/20');
+    }
+  }
+}
+
+document.getElementById('quiz-check-answer').addEventListener('click', () => {
+  const quiz = STATE.activeQuiz;
+  if (!quiz || selectedOptIdx === null) {
+    alert('Please select an option first!');
+    return;
+  }
+
+  if (quiz.userAnswers[quiz.currentIndex]) return;
+
+  const currentQ = quiz.questions[quiz.currentIndex];
+  const isCorrect = selectedOptIdx === currentQ.answerIndex;
+  if (isCorrect) quiz.score++;
+
+  quiz.userAnswers[quiz.currentIndex] = {
+    selectedIdx: selectedOptIdx,
+    isCorrect: isCorrect
+  };
+
+  selectedOptIdx = null;
+  renderQuizQuestion();
+
+  if (Object.keys(quiz.userAnswers).length === quiz.questions.length) {
+    setTimeout(showQuizResults, 1200);
+  }
+});
+
+document.getElementById('quiz-next-q').addEventListener('click', () => {
+  if (STATE.activeQuiz && STATE.activeQuiz.currentIndex < STATE.activeQuiz.questions.length - 1) {
+    STATE.activeQuiz.currentIndex++;
+    selectedOptIdx = null;
+    renderQuizQuestion();
+  }
+});
+
+document.getElementById('quiz-prev-q').addEventListener('click', () => {
+  if (STATE.activeQuiz && STATE.activeQuiz.currentIndex > 0) {
+    STATE.activeQuiz.currentIndex--;
+    selectedOptIdx = null;
+    renderQuizQuestion();
+  }
+});
+
+function showQuizResults() {
+  const quiz = STATE.activeQuiz;
+  if (!quiz) return;
+
+  quizActive.classList.add('hidden');
+  quizResults.classList.remove('hidden');
+
+  const pct = Math.round((quiz.score / quiz.questions.length) * 100);
+  document.getElementById('quiz-result-score').textContent = `${pct}%`;
+  document.getElementById('quiz-result-feedback').textContent = 
+    pct >= 80 ? '🎉 Excellent! You have strong command of this material.' :
+    pct >= 60 ? '👍 Good attempt! Review missed topics to reach 100%.' :
+    '📚 Keep reviewing your notes and flashcards to build higher accuracy.';
+}
+
+document.getElementById('quiz-retake-btn').addEventListener('click', () => {
+  if (!STATE.activeQuiz) return;
+  STATE.activeQuiz.currentIndex = 0;
+  STATE.activeQuiz.score = 0;
+  STATE.activeQuiz.userAnswers = {};
+  quizResults.classList.add('hidden');
+  quizActive.classList.remove('hidden');
+  renderQuizQuestion();
+});
+
+async function generateQuizWithAI() {
+  const doc = STATE.activeDoc;
+  const subject = getActiveSubject();
+  const docText = doc ? doc.text : '';
+  const docName = doc ? doc.name : subject.name;
+
+  openBotDrawer();
+  appendBotSystemMessage(`⏳ Generating Question Bank for <strong>${docName}</strong>...`);
+
+  try {
+    const res = await fetch('/api/bot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'quiz',
+        subjectId: subject.id,
+        fileName: docName,
+        text: docText
+      })
+    });
+    const data = await res.json();
+    
+    if (data.quiz && Array.isArray(data.quiz) && data.quiz.length > 0) {
+      if (!subject.quizzes) subject.quizzes = [];
+      const newBank = {
+        id: 'qbank_' + Date.now(),
+        title: `Quiz: ${docName}`,
+        questions: data.quiz
+      };
+      subject.quizzes.push(newBank);
+      saveState();
+      switchTab('quizzes');
+      window.startQuiz(subject.quizzes.length - 1);
+      appendBotMessage(`🎯 Successfully generated new Question Bank with ${data.quiz.length} practice questions!`);
+    } else if (data.html) {
+      appendBotMessage(`<strong>Quiz Generated:</strong><br/>${data.html}`);
+    }
+  } catch(err) {
+    appendBotMessage('❌ Failed to generate Question Bank.');
+  }
+}
+
+document.getElementById('quiz-ai-generate-btn').addEventListener('click', generateQuizWithAI);
+docGenerateQuizBtn.addEventListener('click', generateQuizWithAI);
+
+
+// --- BUDDYAI DRAWER & CHAT HANDLERS ---
+const botPanel = document.getElementById('bot-panel');
+const botOutput = document.getElementById('bot-output');
+const botInput = document.getElementById('bot-input');
+const botForm = document.getElementById('bot-form');
+const botContextName = document.getElementById('bot-context-name');
+
+function openBotDrawer() {
+  botPanel.classList.remove('hidden');
+  const doc = STATE.activeDoc;
+  botContextName.textContent = doc ? doc.name : getActiveSubject().name;
+}
+
+function closeBotDrawer() {
+  botPanel.classList.add('hidden');
+}
+
+document.getElementById('open-ai-drawer-top').addEventListener('click', openBotDrawer);
+document.getElementById('bot-close-btn').addEventListener('click', closeBotDrawer);
+document.getElementById('bot-clear-chat').addEventListener('click', () => {
+  botOutput.innerHTML = '';
+  appendBotMessage("Chat cleared! How can I help you study next?");
+});
+
+function appendUserMessage(text) {
+  const div = document.createElement('div');
+  div.className = 'flex items-start justify-end gap-2.5';
+  div.innerHTML = `
+    <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none p-3 leading-relaxed max-w-[85%] text-xs">
+      ${text}
+    </div>
+  `;
+  botOutput.appendChild(div);
+  botOutput.scrollTop = botOutput.scrollHeight;
+}
+
+function appendBotMessage(htmlContent) {
+  const div = document.createElement('div');
+  div.className = 'flex items-start gap-2.5';
+  div.innerHTML = `
+    <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-[11px] shrink-0">bA</div>
+    <div class="bg-slate-800 border border-slate-700/80 rounded-2xl rounded-tl-none p-3 text-slate-200 leading-relaxed max-w-[85%] text-xs">
+      ${htmlContent}
+    </div>
+  `;
+  botOutput.appendChild(div);
+  botOutput.scrollTop = botOutput.scrollHeight;
+}
+
+function appendBotSystemMessage(text) {
+  const div = document.createElement('div');
+  div.className = 'text-center py-1 text-[11px] text-slate-400';
+  div.innerHTML = text;
+  botOutput.appendChild(div);
+  botOutput.scrollTop = botOutput.scrollHeight;
+}
+
+botForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const query = botInput.value.trim();
+  if (!query) return;
+
+  appendUserMessage(query);
+  botInput.value = '';
+
+  const doc = STATE.activeDoc;
+  const subject = getActiveSubject();
+
+  try {
+    const res = await fetch('/api/bot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'chat',
+        userMessage: query,
+        subjectId: subject.id,
+        fileName: doc ? doc.name : subject.name,
+        text: doc ? doc.text : ''
+      })
+    });
+    const data = await res.json();
+    appendBotMessage(data.html || data.text || 'I analyzed your request.');
+  } catch(err) {
+    appendBotMessage('Sorry, I encountered an issue processing your request.');
+  }
+});
+
+document.querySelectorAll('.bot-action-chip').forEach(chip => {
+  chip.addEventListener('click', async () => {
+    const action = chip.dataset.action;
+    const doc = STATE.activeDoc;
+    const subject = getActiveSubject();
+
+    if (action === 'flashcards') {
+      generateFlashcardsWithAI();
+      return;
+    }
+    if (action === 'quiz') {
+      generateQuizWithAI();
+      return;
+    }
+
+    appendUserMessage(`Please ${action} my study material.`);
+    appendBotSystemMessage('⏳ Processing...');
+
+    try {
+      const res = await fetch('/api/bot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: action,
+          subjectId: subject.id,
+          fileName: doc ? doc.name : subject.name,
+          text: doc ? doc.text : ''
+        })
+      });
+      const data = await res.json();
+      appendBotMessage(data.html || data.text || 'Completed request.');
+    } catch(err) {
+      appendBotMessage('Error performing action.');
     }
   });
 });
 
+// Initialization
 document.addEventListener('DOMContentLoaded', () => {
-    const userName = localStorage.getItem('studyBuddyUserName');
-    const userStatus = localStorage.getItem('studyBuddyUserStatus');
-    const welcomeMessage = document.getElementById('welcome-message');
-  // PDF close control
-  const pdfCloseBtn = document.getElementById('pdf-close');
-  if (pdfCloseBtn) {
-    pdfCloseBtn.addEventListener('click', () => {
-      pdfViewer.classList.add('hidden');
-      pdfFrame.src = '';
-    });
-  }
-
-    if (userName) {
-        if (userStatus === 'newUser') {
-            welcomeMessage.textContent = `Welcome to StudyHub, ${userName}!`;
-            // Change status to returning user for subsequent visits
-            localStorage.setItem('studyBuddyUserStatus', 'returningUser');
-        } else {
-            welcomeMessage.textContent = `Welcome back, ${userName}!`;
-        }
-    } else {
-        welcomeMessage.textContent = 'Welcome to StudyHub!';
-    }
+  loadState();
+  updateUserNameUI();
+  renderSubjectsUI();
+  renderReaderUI();
 });
 </script>
-</body></html>
+</body>
+</html>

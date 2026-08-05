@@ -10,7 +10,7 @@ body {
     width: 100%;
     height: 100vh;
     z-index: -10;
-    background: linear-gradient(-45deg, #0d47a1, #1e3a8a, #0b3a82, #1d4ed8, #0a192f);
+    background: linear-gradient(-45deg, #0f172a, #1e1b4b, #030712, #1e3a8a, #0a192f);
     background-size: 400% 400%;
     animation: gradient 20s ease infinite;
     overflow: hidden;
@@ -19,7 +19,7 @@ body {
 .animated-bg .tile {
     content: '';
     position: absolute;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.04);
     border-radius: 20%;
     animation: move 25s linear infinite;
 }
@@ -62,4 +62,121 @@ body {
     100% {
         transform: translateX(calc(100vw - 150px)) translateY(calc(100vh - 150px)) rotate(360deg);
     }
+}
+
+/* Glassmorphism utility classes */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.dark .glass-panel {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* 3D Flashcard Flip Styling */
+.card-perspective {
+    perspective: 1200px;
+}
+
+.flashcard-container {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.flashcard-container.flipped {
+    transform: rotateY(180deg);
+}
+
+.flashcard-front,
+.flashcard-back {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.75rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+}
+
+.flashcard-front {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+}
+
+.dark .flashcard-front {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid #334155;
+}
+
+.flashcard-back {
+    background: linear-gradient(135deg, #e0e7ff 0%, #eef2ff 100%);
+    border: 1px solid #c7d2fe;
+    transform: rotateY(180deg);
+}
+
+.dark .flashcard-back {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+    border: 1px solid #4338ca;
+}
+
+/* Quiz Option States */
+.quiz-option {
+    transition: all 0.2s ease;
+}
+
+.quiz-option.selected {
+    border-color: #6366f1 !important;
+    background-color: rgba(99, 102, 241, 0.1) !important;
+}
+
+.quiz-option.correct {
+    border-color: #22c55e !important;
+    background-color: rgba(34, 197, 94, 0.15) !important;
+    color: #15803d !important;
+}
+
+.dark .quiz-option.correct {
+    color: #4ade80 !important;
+}
+
+.quiz-option.incorrect {
+    border-color: #ef4444 !important;
+    background-color: rgba(239, 68, 68, 0.15) !important;
+    color: #b91c1c !important;
+}
+
+.dark .quiz-option.incorrect {
+    color: #f87171 !important;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.5);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.8);
 }

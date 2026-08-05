@@ -37,3 +37,7 @@ env/
 # OS files
 Thumbs.db
 .DS_Store
+
+# Uploads & Archives
+uploads/
+*.zip
