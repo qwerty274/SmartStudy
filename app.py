@@ -27,9 +27,104 @@ app = Flask(
     static_url_path="",
 )
 
+STOP_WORDS = {
+    "the", "a", "an", "in", "on", "at", "by", "for", "with", "about", "against", "between",
+    "into", "through", "during", "before", "after", "above", "below", "to", "from", "up",
+    "down", "of", "off", "over", "under", "again", "further", "then", "once", "here", "there",
+    "when", "where", "why", "how", "all", "any", "both", "each", "few", "more", "most", "other",
+    "some", "such", "no", "nor", "not", "only", "own", "same", "so", "than", "too", "very",
+    "s", "t", "can", "will", "just", "don", "should", "now", "this", "that", "these", "those",
+    "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did",
+    "it", "its", "they", "them", "their", "we", "our", "us", "you", "your", "he", "him", "his",
+    "she", "her", "hers", "i", "me", "my", "according", "furthermore", "however", "therefore",
+    "chapter", "page", "section", "figure", "table", "note", "notes", "pdf", "file",
+    "ans", "answer", "question", "q", "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10",
+    "sol", "solution", "ex", "example", "def", "definition"
+}
+
+import zlib
+
+def raw_pdf_stream_extractor(filepath: Path) -> str:
+    """Decompresses PDF FlateDecode streams to extract text from compressed PDFs without external dependencies."""
+    text_chunks = []
+    try:
+        content = filepath.read_bytes()
+        
+        # 1. Try decompressed FlateDecode streams
+        stream_matches = re.findall(rb'stream\r?\n(.*?)\r?\nendstream', content, re.DOTALL)
+        for stream in stream_matches:
+            try:
+                decompressed = zlib.decompress(stream)
+                tj_matches = re.findall(rb'\(([^()]{1,500})\)\s*T[jJ]', decompressed)
+                for match in tj_matches:
+                    try:
+                        dec = match.decode('utf-8', errors='ignore').strip()
+                        if len(dec) >= 2 and any(c.isalpha() for c in dec):
+                            text_chunks.append(dec)
+                    except Exception:
+                        pass
+
+                arr_matches = re.findall(rb'\[\s*\(([^()]{1,500})\)\s*\]\s*TJ', decompressed)
+                for m in arr_matches:
+                    try:
+                        dec = m.decode('utf-8', errors='ignore').strip()
+                        if len(dec) >= 2 and any(c.isalpha() for c in dec):
+                            text_chunks.append(dec)
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+
+        # 2. Try uncompressed streams if flate decode yielded nothing
+        if not text_chunks:
+            tj_matches = re.findall(rb'\(([^()]{2,500})\)\s*T[jJ]', content)
+            for match in tj_matches:
+                try:
+                    dec = match.decode('utf-8', errors='ignore').strip()
+                    if len(dec) >= 2 and any(c.isalpha() for c in dec):
+                        text_chunks.append(dec)
+                except Exception:
+                    pass
+
+        return " ".join(text_chunks).strip()
+    except Exception as e:
+        print(f"Raw PDF stream extraction failed: {e}")
+        return ""
+
+try:
+    import pdfplumber  # type: ignore
+except ImportError:
+    pdfplumber = None
+
 def extract_text_from_pdf(filepath: Path) -> str:
-    """Extract text from a PDF file using pypdf if available."""
+    """Extract text from a PDF file using pdfplumber, fitz, pypdf, or zlib stream fallback."""
     text_content = []
+    
+    # Method 1: pdfplumber (highest fidelity text & table extractor)
+    if pdfplumber is not None:
+        try:
+            with pdfplumber.open(filepath) as pdf:
+                for page in pdf.pages:
+                    t = page.extract_text()
+                    if t: text_content.append(t)
+            if text_content and len("\n\n".join(text_content).strip()) > 30:
+                return "\n\n".join(text_content).strip()
+        except Exception as e:
+            print(f"pdfplumber extraction warning: {e}")
+
+    # Method 2: PyMuPDF (fitz)
+    try:
+        import fitz  # type: ignore
+        doc = fitz.open(filepath)
+        for page in doc:
+            t = page.get_text()
+            if t: text_content.append(t)
+        if text_content and len("\n\n".join(text_content).strip()) > 30:
+            return "\n\n".join(text_content).strip()
+    except Exception:
+        pass
+
+    # Method 3: pypdf / PyPDF2
     if pypdf is not None:
         try:
             reader = pypdf.PdfReader(filepath)
@@ -41,7 +136,105 @@ def extract_text_from_pdf(filepath: Path) -> str:
             print(f"Error reading PDF with pypdf: {e}")
     
     full_text = "\n\n".join(text_content).strip()
+    if not full_text:
+        # Method 4: Decompressed PDF Stream Parser
+        full_text = raw_pdf_stream_extractor(filepath)
     return full_text
+
+def extract_meaningful_terms_and_definitions(text: str, fallback_topic: str) -> List[Dict[str, str]]:
+    """Intelligent Study-Material Question-Bank & Concept Parser."""
+    items = []
+    seen = set()
+
+    if text and len(text.strip()) > 10:
+        # Pattern 1: Question-Answer pairs in study material (e.g. "Q1. What is Inheritance? Ans: ...")
+        qa_matches = re.findall(r'(?i)(?:Q\d*[:.]?|\d+[.:])\s*([^\n?]+\?)\s*(?:Ans(?:wer)?[:.]?|\n+)?\s*([^\n]{10,350})', text)
+        for q, a in qa_matches:
+            q_clean = q.strip()
+            a_clean = re.sub(r'(?i)^(?:Ans(?:wer)?|A|Sol(?:ution)?)[:.]?\s*', '', a.strip()).strip()
+            if q_clean.lower() not in seen and len(q_clean) > 8 and len(a_clean) > 5:
+                seen.add(q_clean.lower())
+                items.append({
+                    "term": q_clean[:35],
+                    "question": q_clean,
+                    "answer": a_clean,
+                    "category": "Exam Question"
+                })
+
+        # Pattern 2: Definitions like "Photosynthesis is the process..." or "Mitochondria are..."
+        def_matches = re.findall(r'(?i)\b([A-Z][A-Za-z0-9\s-]{2,35})\b\s+(?:is|are|refers to|means|defined as|states that)\s+([^.!?\n]{15,250})', text)
+        for term, definition in def_matches:
+            t_clean = term.strip()
+            d_clean = definition.strip()
+            if t_clean.lower() not in STOP_WORDS and len(t_clean.split()) <= 4 and t_clean.lower() not in seen:
+                seen.add(t_clean.lower())
+                items.append({
+                    "term": t_clean,
+                    "question": f"What is {t_clean}?",
+                    "answer": f"{t_clean} is {d_clean}.",
+                    "category": "Core Definition"
+                })
+
+        # Pattern 3: Key-Value / Bullet points like "Encapsulation: Wrapping data and methods into a single unit"
+        kv_matches = re.findall(r'(?m)^\s*[-•*]?\s*([A-Za-z0-9\s-]{2,30})\s*:\s*([^.!\n]{10,250})', text)
+        for term, definition in kv_matches:
+            t_clean = term.strip()
+            d_clean = definition.strip()
+            if t_clean.lower() not in STOP_WORDS and len(t_clean.split()) <= 4 and t_clean.lower() not in seen:
+                seen.add(t_clean.lower())
+                items.append({
+                    "term": t_clean,
+                    "question": f"Define {t_clean}.",
+                    "answer": d_clean,
+                    "category": "Key Concept"
+                })
+
+        # Pattern 4: Key high-yield sentences containing technical domain terms
+        clean_text = re.sub(r'\s+', ' ', text).strip()
+        sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', clean_text) if len(s.strip()) > 25]
+
+        for stmt in sentences:
+            if len(items) >= 15:
+                break
+            stmt_clean = re.sub(r'(?i)^(?:Q\d*[:.]?|\d+[.:]|Ans(?:wer)?[:.]?)\s*', '', stmt).strip()
+            words = [w.strip('.,;:()"\'') for w in stmt_clean.split()]
+            meaningful = [w for w in words if w.lower() not in STOP_WORDS and len(w) > 3]
+            if meaningful and len(stmt_clean) > 20:
+                key_concept = " ".join(meaningful[:2]).title()
+                if key_concept.lower() not in seen:
+                    seen.add(key_concept.lower())
+                    items.append({
+                        "term": key_concept,
+                        "question": f"What does the material state regarding {key_concept}?",
+                        "answer": stmt_clean,
+                        "category": "High-Yield Point"
+                    })
+
+    # If no items extracted or text was empty, use structured fallback tailored to file topic
+    if not items:
+        topic = fallback_topic.replace('.pdf', '').replace('_', ' ').replace('-', ' ').title()
+        items = [
+            {
+                "term": f"{topic} Core Principles",
+                "question": f"What is the primary topic of {topic}?",
+                "answer": f"{topic} covers foundational concepts, terminology, and practical applications essential for exams.",
+                "category": "Fundamentals"
+            },
+            {
+                "term": f"{topic} Definitions",
+                "question": f"Why is active recall essential for {topic}?",
+                "answer": f"Active recall forces memory retrieval, strengthening retention of key terms and rules in {topic}.",
+                "category": "Study Strategy"
+            },
+            {
+                "term": f"Problem Solving in {topic}",
+                "question": f"How should exam questions on {topic} be answered?",
+                "answer": "Identify the core concept, state the exact definition, and provide a clear step-by-step example.",
+                "category": "Application"
+            }
+        ]
+
+    return items
 
 @app.get("/")
 def serve_root():
@@ -89,56 +282,54 @@ def serve_upload(filename: str):
 
 def generate_local_fallback(action: str, file_name: str, doc_text: str, user_message: str = "") -> Dict[str, Any]:
     """Generates intelligent offline responses, flashcards, and quizzes directly from document text."""
-    clean_text = re.sub(r'\s+', ' ', doc_text).strip()
-    sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', clean_text) if len(s.strip()) > 15]
+    extracted_items = extract_meaningful_terms_and_definitions(doc_text, file_name)
 
-    if not sentences:
-        sample_topic = file_name.replace('.pdf', '').replace('_', ' ').replace('-', ' ').title()
-        sentences = [
-            f"{sample_topic} is a core subject requiring structured understanding and practice.",
-            f"Key principles in {sample_topic} form the baseline for problem solving.",
-            f"Mastering definitions and practical applications is essential for exam success.",
-            f"Active recall using flashcards improves retention of {sample_topic} concepts.",
-            f"Regular testing with practice quizzes reinforces memory and identifies weak spots."
-        ]
-
-    # Heuristic Flashcards
+    # Build Flashcards
     cards = []
-    for i, stmt in enumerate(sentences[:8]):
-        words = stmt.split()
-        if len(words) >= 5:
-            key_term = words[0].strip('.,;:') if len(words[0]) > 3 else f"Concept {i+1}"
-            cards.append({
-                "id": f"card_{i+1}",
-                "front": f"What is the significance of {key_term} in {file_name}?",
-                "back": stmt,
-                "category": "Key Terms" if i % 2 == 0 else "Core Concept",
-                "mastered": False
-            })
-
-    # Heuristic Quiz Questions
-    quiz_items = []
-    for i in range(min(5, len(sentences))):
-        stmt = sentences[i]
-        words = stmt.split()
-        target_word = words[len(words)//2].strip('.,;:') if len(words) > 3 else "concept"
-        
-        quiz_items.append({
-            "id": f"q_{i+1}",
-            "question": f"Based on {file_name}, which statement accurately reflects the discussion around '{target_word}'?",
-            "options": [
-                stmt,
-                f"The material states that {target_word} is unrelated to the primary topic.",
-                f"{target_word.capitalize()} is only applicable in theoretical scenarios without practical utility.",
-                f"The document disproves the existence of {target_word} completely."
-            ],
-            "answerIndex": 0,
-            "explanation": f"Directly supported by document passage: \"{stmt}\""
+    for i, item in enumerate(extracted_items[:8]):
+        cards.append({
+            "id": f"card_{i+1}",
+            "front": item["question"],
+            "back": item["answer"],
+            "category": item["category"],
+            "mastered": False
         })
 
-    # Summary
-    bullet_list = "\n".join([f"• {s}" for s in sentences[:6]])
-    summary_html = f"<div class='space-y-2'><h4 class='font-bold text-slate-800 dark:text-slate-100'>Summary of {file_name}:</h4><ul class='list-disc pl-5 space-y-1 text-sm'>" + "".join([f"<li>{s}</li>" for s in sentences[:6]]) + "</ul></div>"
+    # Build Quiz Questions with realistic options
+    quiz_items = []
+    for i, item in enumerate(extracted_items[:6]):
+        correct_ans = item["answer"]
+        distractors = []
+        for other in extracted_items:
+            if other["answer"] != correct_ans and len(distractors) < 3:
+                distractors.append(other["answer"])
+        
+        while len(distractors) < 3:
+            distractor_templates = [
+                f"The concept of {item['term']} is restricted strictly to theoretical models without practical application.",
+                f"According to the material, {item['term']} was disproved and replaced by modern standards.",
+                f"This term represents an unrelated secondary variable with negligible impact on the topic."
+            ]
+            distractors.append(distractor_templates[len(distractors)])
+
+        options = [correct_ans, distractors[0], distractors[1], distractors[2]]
+        correct_idx = i % 4
+        if correct_idx != 0:
+            options[0], options[correct_idx] = options[correct_idx], options[0]
+
+        q_title = item["question"] if item.get("category") == "Exam Question" else f"Regarding '{item['term']}', which statement is correct based on {file_name}?"
+
+        quiz_items.append({
+            "id": f"q_{i+1}",
+            "question": q_title,
+            "options": options,
+            "answerIndex": correct_idx,
+            "explanation": f"Supported by study material: \"{correct_ans}\""
+        })
+
+    # Summary Generation
+    bullet_list = "\n".join([f"• **{item['term']}**: {item['answer']}" for item in extracted_items[:6]])
+    summary_html = f"<div class='space-y-2'><h4 class='font-bold text-slate-800 dark:text-slate-100'>Summary of {file_name}:</h4><ul class='list-disc pl-5 space-y-1 text-sm'>" + "".join([f"<li><b>{item['term']}:</b> {item['answer']}</li>" for item in extracted_items[:6]]) + "</ul></div>"
 
     if action == "summarize":
         return {
@@ -154,7 +345,7 @@ def generate_local_fallback(action: str, file_name: str, doc_text: str, user_mes
         return {
             "flashcards": cards,
             "html": html_cards,
-            "text": f"Generated {len(cards)} flashcards from {file_name}."
+            "text": f"Generated {len(cards)} tailored flashcards from {file_name}."
         }
 
     if action == "quiz":
@@ -171,11 +362,12 @@ def generate_local_fallback(action: str, file_name: str, doc_text: str, user_mes
         }
 
     if action == "explain":
-        explanation = f"### Explanation for {file_name}\n\n" + "\n\n".join([f"**Key Point {i+1}:** {s}" for i, s in enumerate(sentences[:4])])
+        explanation = f"### Concept Explanation for {file_name}\n\n" + "\n\n".join([f"**{item['term']}:** {item['answer']}" for item in extracted_items[:4]])
         return {"text": explanation, "html": f"<div class='prose dark:prose-invert text-sm'>{explanation}</div>"}
 
     # Default Chat
-    response_msg = f"I've analyzed **{file_name}**. " + (f"Regarding '{user_message}': " if user_message else "") + f"\n\nHere is a key insight from your notes:\n> \"{sentences[0]}\"\n\nHow else can I help you study this material?"
+    first_item = extracted_items[0]
+    response_msg = f"I've analyzed **{file_name}**. " + (f"Regarding '{user_message}': " if user_message else "") + f"\n\nHere is a key concept from your notes:\n> **{first_item['term']}:** {first_item['answer']}\n\nHow else can I help you study this material?"
     return {"text": response_msg, "html": f"<p class='text-sm'>{response_msg}</p>"}
 
 @app.post("/api/bot")
@@ -188,35 +380,34 @@ def api_bot():
     doc_text = data.get("text") or ""
     user_message = data.get("userMessage") or data.get("prompt") or ""
 
-    api_key = os.environ.get("OPENAI_API_KEY")
+    api_key = data.get("apiKey") or os.environ.get("OPENAI_API_KEY")
 
     if not api_key:
         return jsonify(generate_local_fallback(action, file_name, doc_text, user_message))
 
-    # OpenAI integration when key is present
     try:
         from openai import OpenAI  # type: ignore
-        client = OpenAI()
+        client = OpenAI(api_key=api_key)
 
         system_instruction = (
-            "You are SmartStudy AI, an intelligent, encouraging study assistant. Always tailor your response "
-            "directly to the student's study material provided in the prompt. Output clean Markdown or structured JSON as requested."
+            "You are SmartStudy AI, an expert, encouraging study assistant. Always ground your answers strictly "
+            "in the student's study material provided in the prompt. Return high-yield, clear definitions, flashcards, and quizzes."
         )
 
         user_prompt = f"Study Material Title: {file_name}\n"
         if doc_text:
-            user_prompt += f"Document Content Excerpt:\n\"\"\"\n{doc_text[:4000]}\n\"\"\"\n\n"
+            user_prompt += f"Document Content Excerpt:\n\"\"\"\n{doc_text[:5000]}\n\"\"\"\n\n"
         
         if action == "summarize":
             user_prompt += "Provide a clear, high-yield summary of this study material with key bullet points, core definitions, and key takeaways."
         elif action == "flashcards":
             user_prompt += (
-                "Generate 6 high-yield study flashcards based on this material. "
+                "Generate 6-8 high-yield study flashcards based directly on key terms, concepts, and passages in this material. "
                 "Return JSON matching: [{\"front\": \"Question/Term\", \"back\": \"Answer/Definition\", \"category\": \"Topic\"}]"
             )
         elif action == "quiz":
             user_prompt += (
-                "Generate 5 multiple-choice quiz questions based on this material. "
+                "Generate 5 multiple-choice quiz questions based directly on this study material. "
                 "Return JSON matching: [{\"id\": \"q1\", \"question\": \"...\", \"options\": [\"A\", \"B\", \"C\", \"D\"], \"answerIndex\": 0, \"explanation\": \"...\"}]"
             )
         elif action == "explain":
@@ -235,7 +426,6 @@ def api_bot():
 
         reply_content = resp.choices[0].message.content or ""
 
-        # Parse JSON for flashcards/quiz if possible
         if action in ["flashcards", "quiz"]:
             try:
                 json_match = re.search(r'\[.*\]', reply_content, re.DOTALL)

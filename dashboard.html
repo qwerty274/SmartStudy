@@ -9,6 +9,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="styles/global.css">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- PDF.js Client-Side PDF Text Extractor -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -67,7 +74,11 @@
     </div>
 
     <!-- User Profile & Action Tools -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2">
+      <button id="open-ai-key-modal-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs transition" title="Configure AI API Key">
+        🔑 <span class="hidden sm:inline">AI Key</span>
+      </button>
+
       <button id="open-ai-drawer-top" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-medium text-sm hover:opacity-90 shadow-lg shadow-indigo-500/20 transition">
         <span>🤖</span>
         <span class="hidden sm:inline">Ask buddyAI</span>
@@ -125,17 +136,22 @@
           <h3 class="font-bold text-white flex items-center gap-2">
             <span>📄</span> Materials
           </h3>
-          <span id="attachments-count" class="text-xs text-indigo-400 font-semibold">0 files</span>
+          <div class="flex items-center gap-2">
+            <button id="open-paste-note-btn" class="px-2 py-1 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 text-xs font-semibold border border-indigo-500/30 transition">
+              ✍️ Paste Note
+            </button>
+            <span id="attachments-count" class="text-xs text-indigo-400 font-semibold">0 files</span>
+          </div>
         </div>
 
         <!-- Upload Dropzone -->
         <div id="dropzone" class="border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-xl p-4 text-center cursor-pointer bg-slate-900/40 transition mb-4 group">
-          <input id="subject-file-input" type="file" accept=".pdf,.txt,.md" class="hidden" multiple />
+          <input id="subject-file-input" type="file" accept=".pdf,.txt,.md,.csv,.json" class="hidden" multiple />
           <svg class="w-8 h-8 mx-auto text-slate-500 group-hover:text-indigo-400 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
           <p class="text-xs text-slate-300 font-medium mt-2">Click or drop PDF / Notes file here</p>
-          <p class="text-[11px] text-slate-500">Supports PDF, TXT, Markdown notes</p>
+          <p class="text-[11px] text-slate-500">Supports PDF, TXT, Markdown notes & text paste</p>
         </div>
 
         <!-- File List -->
@@ -151,10 +167,18 @@
         
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-700 gap-3">
           <div>
-            <h3 id="active-doc-title" class="text-lg font-bold text-white">Select a Study Material</h3>
+            <div class="flex items-center gap-2">
+              <h3 id="active-doc-title" class="text-lg font-bold text-white">Select a Study Material</h3>
+              <span id="active-doc-status-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold hidden">
+                AI Context Active
+              </span>
+            </div>
             <p id="active-doc-subtitle" class="text-xs text-slate-400">Choose a file from the sidebar to start reading & extracting insights.</p>
           </div>
           <div class="flex items-center gap-2">
+            <button id="toggle-extracted-text-btn" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition hidden">
+              🔍 View AI Context Text
+            </button>
             <button id="doc-generate-cards-btn" class="px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-300 text-xs font-semibold transition disabled:opacity-50" disabled>
               ⚡ Flashcards AI
             </button>
@@ -165,7 +189,7 @@
         </div>
 
         <!-- Reader Container -->
-        <div id="reader-container" class="mt-4 flex-grow flex flex-col justify-center items-center text-center p-8 bg-slate-900/60 rounded-xl border border-slate-800">
+        <div id="reader-container" class="mt-4 flex-grow flex flex-col justify-center items-center text-center p-6 bg-slate-900/60 rounded-xl border border-slate-800 relative">
           <div id="reader-empty" class="space-y-3">
             <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto text-2xl border border-indigo-500/20">
               📖
@@ -177,7 +201,7 @@
           <!-- PDF iframe viewer -->
           <iframe id="reader-frame" class="w-full h-[450px] rounded-lg border border-slate-700 bg-white hidden"></iframe>
 
-          <!-- Text Reader View -->
+          <!-- Text Reader / AI Context View -->
           <div id="reader-text" class="w-full h-[450px] overflow-y-auto text-left p-4 bg-slate-950 text-slate-200 font-mono text-xs rounded-lg border border-slate-800 whitespace-pre-wrap hidden"></div>
         </div>
 
@@ -192,7 +216,7 @@
         <h3 class="text-xl font-bold text-white flex items-center gap-2">
           <span>🎴</span> Interactive Flashcards Deck
         </h3>
-        <p class="text-xs text-slate-400 mt-0.5">Flip cards to test memory, mark mastery, and auto-generate new cards with AI.</p>
+        <p class="text-xs text-slate-400 mt-0.5">Flip cards to test memory, mark mastery, and auto-generate new cards tailored to your notes.</p>
       </div>
 
       <div class="flex items-center gap-2">
@@ -225,26 +249,42 @@
           <div id="flashcard-container" class="flashcard-container">
             <!-- Front of Card -->
             <div class="flashcard-front">
-              <div class="flex justify-between items-center text-xs text-indigo-400 font-semibold tracking-wider uppercase">
-                <span id="fc-front-tag">QUESTION</span>
-                <span class="text-slate-400">Click card to flip 🔄</span>
+              <div class="flex justify-between items-center z-10">
+                <span class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold tracking-wide uppercase flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+                  <span id="fc-front-tag">QUESTION</span>
+                </span>
+                <span class="text-xs text-slate-400 font-medium flex items-center gap-1 bg-slate-900/60 px-2.5 py-1 rounded-lg border border-slate-800">
+                  <span>Click to flip</span> 🔄
+                </span>
               </div>
-              <div id="fc-front-text" class="my-auto text-slate-100 text-lg font-bold text-center leading-relaxed">
-                No flashcards created yet for this subject.
+              <div id="fc-front-text" class="my-auto text-white text-xl sm:text-2xl font-extrabold text-center leading-relaxed drop-shadow-lg px-4 z-10">
+                No flashcards generated yet for this study material.
               </div>
-              <div class="text-[11px] text-slate-500 text-center">SmartStudy AI Card</div>
+              <div class="flex justify-between items-center text-[11px] text-slate-400 border-t border-slate-700/60 pt-3 z-10">
+                <span>SmartStudy AI Deck</span>
+                <span class="text-indigo-400 font-semibold">Front Side</span>
+              </div>
             </div>
 
             <!-- Back of Card -->
             <div class="flashcard-back">
-              <div class="flex justify-between items-center text-xs text-emerald-400 font-semibold tracking-wider uppercase">
-                <span id="fc-back-tag">ANSWER / EXPLANATION</span>
-                <span class="text-slate-400">Click to flip front 🔄</span>
+              <div class="flex justify-between items-center z-10">
+                <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold tracking-wide uppercase flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span id="fc-back-tag">ANSWER / EXPLANATION</span>
+                </span>
+                <span class="text-xs text-slate-400 font-medium flex items-center gap-1 bg-slate-900/60 px-2.5 py-1 rounded-lg border border-slate-800">
+                  <span>Click to flip</span> 🔄
+                </span>
               </div>
-              <div id="fc-back-text" class="my-auto text-slate-900 dark:text-slate-100 text-base font-medium text-center leading-relaxed">
+              <div id="fc-back-text" class="my-auto text-emerald-100 text-lg sm:text-xl font-bold text-center leading-relaxed drop-shadow-lg px-4 z-10">
                 Click 'Generate Flashcards from Notes' to extract cards automatically using AI!
               </div>
-              <div class="text-[11px] text-slate-500 text-center">SmartStudy AI Card</div>
+              <div class="flex justify-between items-center text-[11px] text-slate-400 border-t border-slate-700/60 pt-3 z-10">
+                <span>SmartStudy AI Deck</span>
+                <span class="text-emerald-400 font-semibold">Back Side</span>
+              </div>
             </div>
           </div>
         </div>
@@ -406,6 +446,30 @@
   </div>
 </div>
 
+<!-- PASTE STUDY NOTE MODAL -->
+<div id="paste-note-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <h3 class="text-base font-bold text-white flex items-center gap-2">
+        <span>✍️</span> Add / Paste Study Notes
+      </h3>
+      <button id="close-paste-note-btn" class="text-slate-400 hover:text-white p-1 text-lg">✕</button>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1.5">Note Title</label>
+      <input id="paste-note-title-input" type="text" placeholder="e.g. Chapter 3 Summary, Lecture Notes..." class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl p-3 text-xs focus:outline-none focus:border-indigo-500" />
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1.5">Study Text Content</label>
+      <textarea id="paste-note-content-input" rows="8" placeholder="Paste your PDF text, study notes, or textbook summary here..." class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl p-3 text-xs focus:outline-none focus:border-indigo-500 whitespace-pre-wrap"></textarea>
+    </div>
+    <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+      <button id="cancel-paste-note-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">Cancel</button>
+      <button id="save-paste-note-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/20">Save & Generate Flashcards</button>
+    </div>
+  </div>
+</div>
+
 <!-- EDIT USER NAME MODAL -->
 <div id="edit-name-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
   <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 w-full max-w-sm shadow-2xl space-y-4">
@@ -421,6 +485,32 @@
     </div>
     <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
       <button id="save-name-modal-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/20 transition">Save Name</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIGURE AI API KEY MODAL -->
+<div id="ai-key-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <h3 class="text-base font-bold text-white flex items-center gap-2">
+        <span>🔑</span> AI API Key Settings
+      </h3>
+      <button id="close-ai-key-modal-btn" class="text-slate-400 hover:text-white p-1 text-lg">✕</button>
+    </div>
+    <p class="text-xs text-slate-400">
+      SmartStudy automatically reads your PDF using local NLP + pdfplumber. Optional: Enter an OpenAI API key for GPT-4o LLM flashcards.
+    </p>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1.5">OpenAI / LLM API Key (Optional)</label>
+      <input id="ai-api-key-input" type="password" placeholder="sk-..." class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl p-3 text-xs focus:outline-none focus:border-indigo-500 font-mono" />
+    </div>
+    <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+      <button id="clear-ai-key-btn" class="text-xs text-red-400 hover:underline">Remove Key</button>
+      <div class="flex gap-2">
+        <button id="cancel-ai-key-modal-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+        <button id="save-ai-key-modal-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/20">Save Key</button>
+      </div>
     </div>
   </div>
 </div>
@@ -491,22 +581,42 @@
 </div>
 
 <script>
+// Client-side PDF text extractor via PDF.js
+async function extractPdfTextClientSide(file) {
+  if (typeof pdfjsLib === 'undefined') return '';
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+    const pdf = await loadingTask.promise;
+    let fullText = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const textContent = await page.getTextContent();
+      const pageText = textContent.items.map(item => item.str).join(' ');
+      fullText += pageText + '\n\n';
+    }
+    return fullText.trim();
+  } catch (e) {
+    console.warn('PDF.js client extraction notice:', e);
+    return '';
+  }
+}
+
 // Main Application State
 const STATE = {
-  subjectsKey: 'smartstudy_subjects_v2',
+  subjectsKey: 'smartstudy_subjects_v5',
   subjects: [],
   activeSubjectId: null,
   activeDoc: null,
   flashcards: [],
   activeCardIndex: 0,
   activeQuiz: null,
+  showingExtractedText: false,
 };
 
-// Colors Palette for Subjects
 const PALETTE = ['#6366f1', '#06b6d4', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
 let selectedSubjectColor = PALETTE[0];
 
-// Load saved data
 function loadState() {
   const saved = localStorage.getItem(STATE.subjectsKey);
   if (saved) {
@@ -519,10 +629,7 @@ function loadState() {
         name: 'Computer Science & AI',
         color: '#6366f1',
         files: [],
-        flashcards: [
-          { id: 'c1', front: 'What is Artificial Intelligence?', back: 'Artificial Intelligence (AI) is the simulation of human intelligence processes by machines and computer systems.', category: 'Basics', mastered: false },
-          { id: 'c2', front: 'Define Machine Learning.', back: 'Machine Learning is a subset of AI focused on building systems that learn and improve performance from data.', category: 'ML', mastered: true }
-        ],
+        flashcards: [],
         quizzes: []
       },
       {
@@ -545,6 +652,24 @@ function saveState() {
 
 function getActiveSubject() {
   return STATE.subjects.find(s => s.id === STATE.activeSubjectId) || STATE.subjects[0];
+}
+
+function getCombinedDocumentText() {
+  const doc = STATE.activeDoc;
+  const subject = getActiveSubject();
+  
+  if (doc && doc.text && doc.text.trim()) {
+    return { name: doc.name, text: doc.text };
+  }
+  
+  const validFiles = subject.files.filter(f => f.text && f.text.trim());
+  if (validFiles.length > 0) {
+    const combinedText = validFiles.map(f => f.text).join("\n\n");
+    const name = validFiles.length === 1 ? validFiles[0].name : `${subject.name} (${validFiles.length} files)`;
+    return { name: name, text: combinedText };
+  }
+  
+  return { name: subject.name, text: "" };
 }
 
 // User Name Management
@@ -661,6 +786,7 @@ window.setActiveSubject = function(id) {
   STATE.activeDoc = null;
   renderSubjectsUI();
   renderReaderUI();
+  renderFlashcardsUI();
 };
 
 window.deleteSubject = function(id) {
@@ -680,7 +806,6 @@ function openAddSubjectModal() {
   const input = document.getElementById('new-subject-name-input');
   input.value = '';
   
-  // Render color swatches
   const colorContainer = document.getElementById('color-picker-options');
   colorContainer.innerHTML = '';
   selectedSubjectColor = PALETTE[0];
@@ -733,6 +858,51 @@ document.getElementById('save-subject-modal-btn').addEventListener('click', () =
   window.setActiveSubject(newSub.id);
 });
 
+// PASTE STUDY NOTE MODAL LOGIC
+const pasteNoteModal = document.getElementById('paste-note-modal');
+const openPasteNoteBtn = document.getElementById('open-paste-note-btn');
+const closePasteNoteBtn = document.getElementById('close-paste-note-btn');
+const cancelPasteNoteBtn = document.getElementById('cancel-paste-note-btn');
+const savePasteNoteBtn = document.getElementById('save-paste-note-btn');
+
+openPasteNoteBtn.addEventListener('click', () => {
+  document.getElementById('paste-note-title-input').value = '';
+  document.getElementById('paste-note-content-input').value = '';
+  pasteNoteModal.classList.remove('hidden');
+});
+
+function closePasteNoteModal() {
+  pasteNoteModal.classList.add('hidden');
+}
+
+closePasteNoteBtn.addEventListener('click', closePasteNoteModal);
+cancelPasteNoteBtn.addEventListener('click', closePasteNoteModal);
+
+savePasteNoteBtn.addEventListener('click', () => {
+  const title = document.getElementById('paste-note-title-input').value.trim() || 'Pasted Study Note';
+  const content = document.getElementById('paste-note-content-input').value.trim();
+  if (!content) {
+    alert('Please paste or type your study note content.');
+    return;
+  }
+
+  const subject = getActiveSubject();
+  const noteObj = {
+    name: title.endsWith('.txt') ? title : `${title}.txt`,
+    size: content.length,
+    url: '',
+    text: content
+  };
+
+  subject.files.push(noteObj);
+  STATE.activeDoc = noteObj;
+
+  saveState();
+  closePasteNoteModal();
+  renderMaterialsUI();
+  renderReaderUI();
+});
+
 // Materials & Upload Handlers
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('subject-file-input');
@@ -741,40 +911,75 @@ const attachmentsCount = document.getElementById('attachments-count');
 
 dropzone.addEventListener('click', () => fileInput.click());
 
+dropzone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  dropzone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+});
+dropzone.addEventListener('dragleave', () => {
+  dropzone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+});
+dropzone.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+  const files = Array.from(e.dataTransfer.files || []);
+  if (files.length) {
+    await processUploadedFiles(files);
+  }
+});
+
 fileInput.addEventListener('change', async (e) => {
   const files = Array.from(e.target.files || []);
-  if (!files.length) return;
-  
+  if (files.length) {
+    await processUploadedFiles(files);
+  }
+  fileInput.value = '';
+});
+
+async function processUploadedFiles(files) {
   const subject = getActiveSubject();
+  
   for (const file of files) {
+    let textContent = '';
+    
+    if (file.name.endsWith('.pdf')) {
+      textContent = await extractPdfTextClientSide(file);
+    } else {
+      try {
+        textContent = await file.text();
+      } catch(e){}
+    }
+
     const formData = new FormData();
     formData.append('file', file);
     
+    let fileObj = {
+      name: file.name,
+      size: file.size,
+      url: URL.createObjectURL(file),
+      text: textContent
+    };
+
     try {
       const res = await fetch('/api/upload', { method: 'POST', body: formData });
       const data = await res.json();
       if (data.status === 'success') {
-        subject.files.push({
-          name: data.fileName,
-          size: data.size,
-          url: data.fileUrl,
-          text: data.text || ''
-        });
+        fileObj.url = data.fileUrl;
+        if (data.text && data.text.trim()) {
+          fileObj.text = data.text;
+        }
       }
     } catch(err) {
-      console.error('Upload error:', err);
-      subject.files.push({
-        name: file.name,
-        size: file.size,
-        url: URL.createObjectURL(file),
-        text: ''
-      });
+      console.error('Upload server error:', err);
     }
+
+    subject.files.push(fileObj);
+    STATE.activeDoc = fileObj;
   }
+
   saveState();
   renderMaterialsUI();
-  fileInput.value = '';
-});
+  renderReaderUI();
+}
 
 function renderMaterialsUI() {
   const subject = getActiveSubject();
@@ -788,14 +993,17 @@ function renderMaterialsUI() {
 
   subject.files.forEach((f, idx) => {
     const div = document.createElement('div');
-    div.className = 'flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-700/60 text-xs';
+    const isOpened = STATE.activeDoc && STATE.activeDoc.name === f.name;
+    const wordCount = f.text ? f.text.split(/\s+/).filter(Boolean).length : 0;
+    
+    div.className = `flex items-center justify-between p-2.5 rounded-xl border text-xs transition ${isOpened ? 'bg-indigo-600/20 border-indigo-500/50' : 'bg-slate-900/60 border-slate-700/60'}`;
     div.innerHTML = `
       <div class="truncate max-w-[170px]">
         <div class="font-semibold text-slate-200 truncate">${f.name}</div>
-        <div class="text-[10px] text-slate-500">${(f.size/1024).toFixed(1)} KB</div>
+        <div class="text-[10px] text-indigo-400 font-medium">${wordCount > 0 ? `AI Context Active (${wordCount} w)` : `${(f.size/1024).toFixed(1)} KB`}</div>
       </div>
       <div class="flex items-center gap-1.5">
-        <button onclick="window.openMaterial(${idx})" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 font-semibold">Open</button>
+        <button onclick="window.openMaterial(${idx})" class="px-2 py-1 rounded-lg ${isOpened ? 'bg-indigo-600 text-white font-bold' : 'bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/50'}">Open</button>
         <button onclick="window.deleteMaterial(${idx})" class="text-red-400 hover:text-red-300 p-1">✕</button>
       </div>
     `;
@@ -808,6 +1016,7 @@ window.openMaterial = function(idx) {
   const file = subject.files[idx];
   if (!file) return;
   STATE.activeDoc = file;
+  renderMaterialsUI();
   renderReaderUI();
 };
 
@@ -826,6 +1035,8 @@ const readerFrame = document.getElementById('reader-frame');
 const readerText = document.getElementById('reader-text');
 const activeDocTitle = document.getElementById('active-doc-title');
 const activeDocSubtitle = document.getElementById('active-doc-subtitle');
+const activeDocStatusBadge = document.getElementById('active-doc-status-badge');
+const toggleExtractedTextBtn = document.getElementById('toggle-extracted-text-btn');
 const docGenerateCardsBtn = document.getElementById('doc-generate-cards-btn');
 const docGenerateQuizBtn = document.getElementById('doc-generate-quiz-btn');
 
@@ -833,6 +1044,8 @@ function renderReaderUI() {
   if (!STATE.activeDoc) {
     activeDocTitle.textContent = 'Select a Study Material';
     activeDocSubtitle.textContent = 'Choose a file from the sidebar to start reading & extracting insights.';
+    activeDocStatusBadge.classList.add('hidden');
+    toggleExtractedTextBtn.classList.add('hidden');
     readerEmpty.classList.remove('hidden');
     readerFrame.classList.add('hidden');
     readerText.classList.add('hidden');
@@ -842,23 +1055,48 @@ function renderReaderUI() {
   }
 
   const doc = STATE.activeDoc;
+  const wordCount = doc.text ? doc.text.split(/\s+/).filter(Boolean).length : 0;
+  
   activeDocTitle.textContent = doc.name;
   activeDocSubtitle.textContent = `Attached under ${getActiveSubject().name}`;
+  
+  if (wordCount > 0) {
+    activeDocStatusBadge.textContent = `✅ AI Context Active (${wordCount} words)`;
+    activeDocStatusBadge.classList.remove('hidden');
+  } else {
+    activeDocStatusBadge.textContent = `📄 PDF View`;
+    activeDocStatusBadge.classList.remove('hidden');
+  }
+
+  toggleExtractedTextBtn.classList.remove('hidden');
   docGenerateCardsBtn.disabled = false;
   docGenerateQuizBtn.disabled = false;
 
   readerEmpty.classList.add('hidden');
 
-  if (doc.name.endsWith('.pdf')) {
-    readerFrame.src = doc.url;
-    readerFrame.classList.remove('hidden');
-    readerText.classList.add('hidden');
-  } else {
+  if (STATE.showingExtractedText) {
     readerFrame.classList.add('hidden');
-    readerText.textContent = doc.text || 'No text extracted for this file.';
+    readerText.textContent = doc.text ? `--- AI EXTRACTED CONTEXT TEXT FROM ${doc.name.toUpperCase()} (${wordCount} WORDS) ---\n\n${doc.text}` : 'No text content parsed for this file yet.';
     readerText.classList.remove('hidden');
+    toggleExtractedTextBtn.textContent = '📄 Show Document View';
+  } else {
+    if (doc.name.endsWith('.pdf')) {
+      readerFrame.src = doc.url;
+      readerFrame.classList.remove('hidden');
+      readerText.classList.add('hidden');
+    } else {
+      readerFrame.classList.add('hidden');
+      readerText.textContent = doc.text || 'No text content available.';
+      readerText.classList.remove('hidden');
+    }
+    toggleExtractedTextBtn.textContent = '🔍 View AI Context Text';
   }
 }
+
+toggleExtractedTextBtn.addEventListener('click', () => {
+  STATE.showingExtractedText = !STATE.showingExtractedText;
+  renderReaderUI();
+});
 
 // --- FLASHCARDS SECTION ---
 const fcContainer = document.getElementById('flashcard-container');
@@ -887,8 +1125,8 @@ function renderFlashcardsUI() {
     fcCounter.textContent = 'Card 0 of 0';
     fcMasteryText.textContent = 'Mastery: 0%';
     fcProgressBar.style.width = '0%';
-    fcFrontText.textContent = 'No flashcards created yet for this subject.';
-    fcBackText.textContent = "Click 'Generate Flashcards from Notes' to build cards automatically!";
+    fcFrontText.textContent = 'No flashcards generated yet for this study material.';
+    fcBackText.textContent = "Upload a study note/PDF or click 'Generate Flashcards from Notes'!";
     fcFrontTag.textContent = 'NOTICE';
     fcBackTag.textContent = 'AI GENERATOR';
     fcListItems.innerHTML = '<div class="text-slate-500 text-center py-2">No cards in deck.</div>';
@@ -989,14 +1227,63 @@ document.getElementById('fc-clear-all').addEventListener('click', () => {
   renderFlashcardsUI();
 });
 
+// AI Key Modal Handlers
+function getApiKey() {
+  return localStorage.getItem('smartstudy_user_api_key') || '';
+}
+
+const openAiKeyModalBtn = document.getElementById('open-ai-key-modal-btn');
+const aiKeyModal = document.getElementById('ai-key-modal');
+const closeAiKeyModalBtn = document.getElementById('close-ai-key-modal-btn');
+const cancelAiKeyModalBtn = document.getElementById('cancel-ai-key-modal-btn');
+const saveAiKeyModalBtn = document.getElementById('save-ai-key-modal-btn');
+const clearAiKeyBtn = document.getElementById('clear-ai-key-btn');
+const aiApiKeyInput = document.getElementById('ai-api-key-input');
+
+if (openAiKeyModalBtn) {
+  openAiKeyModalBtn.addEventListener('click', () => {
+    aiApiKeyInput.value = getApiKey();
+    aiKeyModal.classList.remove('hidden');
+  });
+}
+
+function closeAiKeyModal() {
+  if (aiKeyModal) aiKeyModal.classList.add('hidden');
+}
+
+if (closeAiKeyModalBtn) closeAiKeyModalBtn.addEventListener('click', closeAiKeyModal);
+if (cancelAiKeyModalBtn) cancelAiKeyModalBtn.addEventListener('click', closeAiKeyModal);
+
+if (saveAiKeyModalBtn) {
+  saveAiKeyModalBtn.addEventListener('click', () => {
+    const val = aiApiKeyInput.value.trim();
+    if (val) {
+      localStorage.setItem('smartstudy_user_api_key', val);
+      alert('API Key saved successfully!');
+    } else {
+      localStorage.removeItem('smartstudy_user_api_key');
+    }
+    closeAiKeyModal();
+  });
+}
+
+if (clearAiKeyBtn) {
+  clearAiKeyBtn.addEventListener('click', () => {
+    localStorage.removeItem('smartstudy_user_api_key');
+    aiApiKeyInput.value = '';
+    alert('API Key removed.');
+    closeAiKeyModal();
+  });
+}
+
 async function generateFlashcardsWithAI() {
-  const doc = STATE.activeDoc;
+  const target = getCombinedDocumentText();
   const subject = getActiveSubject();
-  const docText = doc ? doc.text : '';
-  const docName = doc ? doc.name : subject.name;
+  const docText = target.text;
+  const docName = target.name;
 
   openBotDrawer();
-  appendBotSystemMessage(`⏳ Generating AI Flashcards for <strong>${docName}</strong>...`);
+  appendBotSystemMessage(`⏳ Extracting AI Flashcards tailored to <strong>${docName}</strong>...`);
 
   try {
     const res = await fetch('/api/bot', {
@@ -1006,18 +1293,22 @@ async function generateFlashcardsWithAI() {
         action: 'flashcards',
         subjectId: subject.id,
         fileName: docName,
-        text: docText
+        text: docText,
+        apiKey: getApiKey()
       })
     });
     const data = await res.json();
     
     if (data.flashcards && Array.isArray(data.flashcards) && data.flashcards.length > 0) {
       if (!subject.flashcards) subject.flashcards = [];
+      
+      subject.flashcards = subject.flashcards.filter(c => !c.id.startsWith('c1') && !c.id.startsWith('c2'));
       subject.flashcards.push(...data.flashcards);
+      STATE.activeCardIndex = subject.flashcards.length - data.flashcards.length;
       saveState();
       switchTab('flashcards');
       renderFlashcardsUI();
-      appendBotMessage(`✨ Successfully generated ${data.flashcards.length} new flashcards for ${docName}!`);
+      appendBotMessage(`✨ Successfully generated ${data.flashcards.length} flashcards directly from <strong>${docName}</strong>!`);
     } else if (data.html) {
       appendBotMessage(`<strong>Flashcards Result:</strong><br/>${data.html}`);
     }
@@ -1228,10 +1519,10 @@ document.getElementById('quiz-retake-btn').addEventListener('click', () => {
 });
 
 async function generateQuizWithAI() {
-  const doc = STATE.activeDoc;
+  const target = getCombinedDocumentText();
   const subject = getActiveSubject();
-  const docText = doc ? doc.text : '';
-  const docName = doc ? doc.name : subject.name;
+  const docText = target.text;
+  const docName = target.name;
 
   openBotDrawer();
   appendBotSystemMessage(`⏳ Generating Question Bank for <strong>${docName}</strong>...`);
@@ -1244,7 +1535,8 @@ async function generateQuizWithAI() {
         action: 'quiz',
         subjectId: subject.id,
         fileName: docName,
-        text: docText
+        text: docText,
+        apiKey: getApiKey()
       })
     });
     const data = await res.json();
@@ -1260,7 +1552,7 @@ async function generateQuizWithAI() {
       saveState();
       switchTab('quizzes');
       window.startQuiz(subject.quizzes.length - 1);
-      appendBotMessage(`🎯 Successfully generated new Question Bank with ${data.quiz.length} practice questions!`);
+      appendBotMessage(`🎯 Successfully generated new Question Bank with ${data.quiz.length} practice questions tailored to <strong>${docName}</strong>!`);
     } else if (data.html) {
       appendBotMessage(`<strong>Quiz Generated:</strong><br/>${data.html}`);
     }
@@ -1282,8 +1574,8 @@ const botContextName = document.getElementById('bot-context-name');
 
 function openBotDrawer() {
   botPanel.classList.remove('hidden');
-  const doc = STATE.activeDoc;
-  botContextName.textContent = doc ? doc.name : getActiveSubject().name;
+  const target = getCombinedDocumentText();
+  botContextName.textContent = target.name;
 }
 
 function closeBotDrawer() {
@@ -1338,7 +1630,7 @@ botForm.addEventListener('submit', async (e) => {
   appendUserMessage(query);
   botInput.value = '';
 
-  const doc = STATE.activeDoc;
+  const target = getCombinedDocumentText();
   const subject = getActiveSubject();
 
   try {
@@ -1349,8 +1641,8 @@ botForm.addEventListener('submit', async (e) => {
         action: 'chat',
         userMessage: query,
         subjectId: subject.id,
-        fileName: doc ? doc.name : subject.name,
-        text: doc ? doc.text : ''
+        fileName: target.name,
+        text: target.text
       })
     });
     const data = await res.json();
@@ -1363,7 +1655,7 @@ botForm.addEventListener('submit', async (e) => {
 document.querySelectorAll('.bot-action-chip').forEach(chip => {
   chip.addEventListener('click', async () => {
     const action = chip.dataset.action;
-    const doc = STATE.activeDoc;
+    const target = getCombinedDocumentText();
     const subject = getActiveSubject();
 
     if (action === 'flashcards') {
@@ -1385,8 +1677,8 @@ document.querySelectorAll('.bot-action-chip').forEach(chip => {
         body: JSON.stringify({
           action: action,
           subjectId: subject.id,
-          fileName: doc ? doc.name : subject.name,
-          text: doc ? doc.text : ''
+          fileName: target.name,
+          text: target.text
         })
       });
       const data = await res.json();
