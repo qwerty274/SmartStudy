@@ -494,16 +494,16 @@
   <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4">
     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
       <h3 class="text-base font-bold text-white flex items-center gap-2">
-        <span>🔑</span> AI API Key Settings
+        <span>✨</span> Google Gemini & AI Key Settings
       </h3>
       <button id="close-ai-key-modal-btn" class="text-slate-400 hover:text-white p-1 text-lg">✕</button>
     </div>
-    <p class="text-xs text-slate-400">
-      SmartStudy automatically reads your PDF using local NLP + pdfplumber. Optional: Enter an OpenAI API key for GPT-4o LLM flashcards.
+    <p class="text-xs text-slate-400 leading-relaxed">
+      SmartStudy is powered by <strong class="text-indigo-300">Google Gemini AI</strong>. Enter your Google Gemini API Key (get a free key at <a href="https://aistudio.google.com" target="_blank" class="text-indigo-400 underline font-semibold">aistudio.google.com</a>) or OpenAI key to generate instant AI flashcards and quizzes!
     </p>
     <div>
-      <label class="block text-xs font-semibold text-slate-300 mb-1.5">OpenAI / LLM API Key (Optional)</label>
-      <input id="ai-api-key-input" type="password" placeholder="sk-..." class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl p-3 text-xs focus:outline-none focus:border-indigo-500 font-mono" />
+      <label class="block text-xs font-semibold text-slate-300 mb-1.5">Google Gemini / OpenAI API Key</label>
+      <input id="ai-api-key-input" type="password" placeholder="AIzaSy... (Gemini Key) or sk-... (OpenAI Key)" class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl p-3 text-xs focus:outline-none focus:border-indigo-500 font-mono" />
     </div>
     <div class="flex justify-between items-center pt-2 border-t border-slate-800">
       <button id="clear-ai-key-btn" class="text-xs text-red-400 hover:underline">Remove Key</button>

@@ -142,12 +142,12 @@ def extract_text_from_pdf(filepath: Path) -> str:
     return full_text
 
 def extract_meaningful_terms_and_definitions(text: str, fallback_topic: str) -> List[Dict[str, str]]:
-    """Intelligent Study-Material Question-Bank & Concept Parser."""
+    """Intelligent Multi-Pattern Study Material & Concept Extractor."""
     items = []
     seen = set()
 
     if text and len(text.strip()) > 10:
-        # Pattern 1: Question-Answer pairs in study material (e.g. "Q1. What is Inheritance? Ans: ...")
+        # Pattern 1: Question-Answer pairs (e.g. "Q1. What is Encapsulation? Ans: ...")
         qa_matches = re.findall(r'(?i)(?:Q\d*[:.]?|\d+[.:])\s*([^\n?]+\?)\s*(?:Ans(?:wer)?[:.]?|\n+)?\s*([^\n]{10,350})', text)
         for q, a in qa_matches:
             q_clean = q.strip()
@@ -161,26 +161,27 @@ def extract_meaningful_terms_and_definitions(text: str, fallback_topic: str) -> 
                     "category": "Exam Question"
                 })
 
-        # Pattern 2: Definitions like "Photosynthesis is the process..." or "Mitochondria are..."
-        def_matches = re.findall(r'(?i)\b([A-Z][A-Za-z0-9\s-]{2,35})\b\s+(?:is|are|refers to|means|defined as|states that)\s+([^.!?\n]{15,250})', text)
+        # Pattern 2: Definitions (e.g. "Photosynthesis is the process by which...")
+        def_matches = re.findall(r'(?i)\b([A-Z][A-Za-z0-9\s-]{2,40})\b\s+(?:is|are|refers to|means|defined as|states that)\s+([^.!?\n]{15,280})', text)
         for term, definition in def_matches:
             t_clean = term.strip()
             d_clean = definition.strip()
-            if t_clean.lower() not in STOP_WORDS and len(t_clean.split()) <= 4 and t_clean.lower() not in seen:
+            if t_clean.lower() not in STOP_WORDS and len(t_clean.split()) <= 5 and t_clean.lower() not in seen:
                 seen.add(t_clean.lower())
+                # Front: [Question/Statement] Back: [Answer/Completion] without repeating front text in back
                 items.append({
                     "term": t_clean,
                     "question": f"What is {t_clean}?",
-                    "answer": f"{t_clean} is {d_clean}.",
+                    "answer": d_clean if d_clean[0].isupper() else d_clean.capitalize(),
                     "category": "Core Definition"
                 })
 
-        # Pattern 3: Key-Value / Bullet points like "Encapsulation: Wrapping data and methods into a single unit"
-        kv_matches = re.findall(r'(?m)^\s*[-•*]?\s*([A-Za-z0-9\s-]{2,30})\s*:\s*([^.!\n]{10,250})', text)
+        # Pattern 3: Bullet points / Key-value notes (e.g. "- Polymorphism: Ability to take many forms")
+        kv_matches = re.findall(r'(?m)^\s*[-•*]?\s*([A-Za-z0-9\s-]{2,35})\s*[:=-]\s*([^\n]{10,250})', text)
         for term, definition in kv_matches:
             t_clean = term.strip()
             d_clean = definition.strip()
-            if t_clean.lower() not in STOP_WORDS and len(t_clean.split()) <= 4 and t_clean.lower() not in seen:
+            if t_clean.lower() not in STOP_WORDS and len(t_clean.split()) <= 5 and t_clean.lower() not in seen:
                 seen.add(t_clean.lower())
                 items.append({
                     "term": t_clean,
@@ -189,7 +190,7 @@ def extract_meaningful_terms_and_definitions(text: str, fallback_topic: str) -> 
                     "category": "Key Concept"
                 })
 
-        # Pattern 4: Key high-yield sentences containing technical domain terms
+        # Pattern 4: Sentence extractions containing domain terms
         clean_text = re.sub(r'\s+', ' ', text).strip()
         sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', clean_text) if len(s.strip()) > 25]
 
@@ -210,83 +211,29 @@ def extract_meaningful_terms_and_definitions(text: str, fallback_topic: str) -> 
                         "category": "High-Yield Point"
                     })
 
-    # If no items extracted or text was empty, use structured fallback tailored to file topic
-    if not items:
-        topic = fallback_topic.replace('.pdf', '').replace('_', ' ').replace('-', ' ').title()
-        items = [
-            {
-                "term": f"{topic} Core Principles",
-                "question": f"What is the primary topic of {topic}?",
-                "answer": f"{topic} covers foundational concepts, terminology, and practical applications essential for exams.",
-                "category": "Fundamentals"
-            },
-            {
-                "term": f"{topic} Definitions",
-                "question": f"Why is active recall essential for {topic}?",
-                "answer": f"Active recall forces memory retrieval, strengthening retention of key terms and rules in {topic}.",
-                "category": "Study Strategy"
-            },
-            {
-                "term": f"Problem Solving in {topic}",
-                "question": f"How should exam questions on {topic} be answered?",
-                "answer": "Identify the core concept, state the exact definition, and provide a clear step-by-step example.",
-                "category": "Application"
-            }
-        ]
-
     return items
-
-@app.get("/")
-def serve_root():
-    return send_from_directory(str(BASE_DIR), "index.html")
-
-@app.post("/api/upload")
-def api_upload():
-    """Endpoint to handle study material file uploads (PDF, TXT, MD)."""
-    if "file" not in request.files:
-        return jsonify({"error": "No file part in request"}), 400
-    
-    file = request.files["file"]
-    if not file or file.filename == "":
-        return jsonify({"error": "No selected file"}), 400
-    
-    filename = file.filename
-    ext = Path(filename).suffix.lower()
-    unique_name = f"{uuid.uuid4().hex[:8]}_{filename}"
-    save_path = UPLOAD_DIR / unique_name
-
-    file.save(save_path)
-    file_url = f"/uploads/{unique_name}"
-
-    extracted_text = ""
-    if ext == ".pdf":
-        extracted_text = extract_text_from_pdf(save_path)
-    elif ext in [".txt", ".md", ".json", ".csv"]:
-        try:
-            extracted_text = save_path.read_text(encoding="utf-8", errors="ignore")
-        except Exception:
-            extracted_text = ""
-
-    return jsonify({
-        "status": "success",
-        "fileId": unique_name,
-        "fileName": filename,
-        "fileUrl": file_url,
-        "text": extracted_text,
-        "size": save_path.stat().st_size
-    })
-
-@app.get("/uploads/<path:filename>")
-def serve_upload(filename: str):
-    return send_from_directory(str(UPLOAD_DIR), filename)
 
 def generate_local_fallback(action: str, file_name: str, doc_text: str, user_message: str = "") -> Dict[str, Any]:
     """Generates intelligent offline responses, flashcards, and quizzes directly from document text."""
     extracted_items = extract_meaningful_terms_and_definitions(doc_text, file_name)
 
+    if not extracted_items:
+        # Clear warning message when PDF text could not be extracted (e.g. scanned PDF image)
+        warning_msg = (
+            f"⚠️ Could not extract plain text from <b>{file_name}</b> (it might be a scanned image PDF). "
+            f"Please click <b>'✍️ Paste Note'</b> in the sidebar to paste your study text directly, "
+            f"or add an API Key in <b>🔑 AI Key</b> for full AI vision generation!"
+        )
+        return {
+            "text": f"Could not extract readable text from {file_name}. Please use 'Paste Note' or add an AI Key.",
+            "html": f"<div class='p-3 bg-amber-500/20 border border-amber-500/40 text-amber-300 rounded-xl text-xs'>{warning_msg}</div>",
+            "flashcards": [],
+            "quiz": []
+        }
+
     # Build Flashcards
     cards = []
-    for i, item in enumerate(extracted_items[:8]):
+    for i, item in enumerate(extracted_items[:10]):
         cards.append({
             "id": f"card_{i+1}",
             "front": item["question"],
@@ -297,7 +244,7 @@ def generate_local_fallback(action: str, file_name: str, doc_text: str, user_mes
 
     # Build Quiz Questions with realistic options
     quiz_items = []
-    for i, item in enumerate(extracted_items[:6]):
+    for i, item in enumerate(extracted_items[:8]):
         correct_ans = item["answer"]
         distractors = []
         for other in extracted_items:
@@ -328,8 +275,8 @@ def generate_local_fallback(action: str, file_name: str, doc_text: str, user_mes
         })
 
     # Summary Generation
-    bullet_list = "\n".join([f"• **{item['term']}**: {item['answer']}" for item in extracted_items[:6]])
-    summary_html = f"<div class='space-y-2'><h4 class='font-bold text-slate-800 dark:text-slate-100'>Summary of {file_name}:</h4><ul class='list-disc pl-5 space-y-1 text-sm'>" + "".join([f"<li><b>{item['term']}:</b> {item['answer']}</li>" for item in extracted_items[:6]]) + "</ul></div>"
+    bullet_list = "\n".join([f"• **{item['term']}**: {item['answer']}" for item in extracted_items[:8]])
+    summary_html = f"<div class='space-y-2'><h4 class='font-bold text-slate-800 dark:text-slate-100'>Summary of {file_name}:</h4><ul class='list-disc pl-5 space-y-1 text-sm'>" + "".join([f"<li><b>{item['term']}:</b> {item['answer']}</li>" for item in extracted_items[:8]]) + "</ul></div>"
 
     if action == "summarize":
         return {
@@ -361,6 +308,26 @@ def generate_local_fallback(action: str, file_name: str, doc_text: str, user_mes
             "text": f"Generated {len(quiz_items)} quiz questions from {file_name}."
         }
 
+    # Default Chat Response
+    chat_reply = f"Based on <b>{file_name}</b>:<br/><br/>" + "<br/>".join([f"• <b>{item['term']}</b>: {item['answer']}" for item in extracted_items[:5]])
+    return {
+        "text": chat_reply.replace('<br/>', '\n').replace('<b>', '').replace('</b>', ''),
+        "html": f"<div class='space-y-2 text-sm'>{chat_reply}</div>"
+    }
+
+    if action == "quiz":
+        html_quiz = "<ol class='space-y-4 list-decimal pl-5'>" + "".join([
+            f"<li class='mb-2'><b>{q['question']}</b><br/>" +
+            "<br/>".join([f"{chr(65+j)}) {opt}" for j, opt in enumerate(q['options'])]) +
+            f"<br/><i class='text-xs text-indigo-500'>Answer: {chr(65+q['answerIndex'])}</i></li>"
+            for q in quiz_items
+        ]) + "</ol>"
+        return {
+            "quiz": quiz_items,
+            "html": html_quiz,
+            "text": f"Generated {len(quiz_items)} quiz questions from {file_name}."
+        }
+
     if action == "explain":
         explanation = f"### Concept Explanation for {file_name}\n\n" + "\n\n".join([f"**{item['term']}:** {item['answer']}" for item in extracted_items[:4]])
         return {"text": explanation, "html": f"<div class='prose dark:prose-invert text-sm'>{explanation}</div>"}
@@ -370,9 +337,58 @@ def generate_local_fallback(action: str, file_name: str, doc_text: str, user_mes
     response_msg = f"I've analyzed **{file_name}**. " + (f"Regarding '{user_message}': " if user_message else "") + f"\n\nHere is a key concept from your notes:\n> **{first_item['term']}:** {first_item['answer']}\n\nHow else can I help you study this material?"
     return {"text": response_msg, "html": f"<p class='text-sm'>{response_msg}</p>"}
 
+def call_gemini_api(api_key: str, system_prompt: str, user_prompt: str) -> Optional[str]:
+    """Call Google Gemini API using SDK or direct HTTP REST API."""
+    # Method 1: google.generativeai SDK
+    try:
+        import google.generativeai as genai  # type: ignore
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel(
+            model_name="gemini-1.5-flash",
+            system_instruction=system_prompt
+        )
+        response = model.generate_content(user_prompt)
+        if response and response.text:
+            return response.text.strip()
+    except Exception as e:
+        print(f"Gemini SDK call note: {e}")
+
+    # Method 2: Direct Google Gemini REST API (urllib built-in fallback)
+    try:
+        import urllib.request
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
+        payload = {
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [{"text": f"{system_prompt}\n\n{user_prompt}"}]
+                }
+            ],
+            "generationConfig": {
+                "temperature": 0.2,
+                "maxOutputTokens": 2048
+            }
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"}
+        )
+        with urllib.request.urlopen(req, timeout=15) as res:
+            res_data = json.loads(res.read().decode("utf-8"))
+            candidates = res_data.get("candidates", [])
+            if candidates:
+                parts = candidates[0].get("content", {}).get("parts", [])
+                if parts:
+                    return parts[0].get("text", "").strip()
+    except Exception as err:
+        print(f"Gemini REST API error: {err}")
+
+    return None
+
 @app.post("/api/bot")
 def api_bot():
-    """Contextual AI Study Bot endpoint."""
+    """Contextual AI Study Bot endpoint powered by Google Gemini AI."""
     data = request.get_json(silent=True) or {}
     action = (data.get("action") or "chat").lower()
     subject_id = data.get("subjectId") or ""
@@ -380,73 +396,79 @@ def api_bot():
     doc_text = data.get("text") or ""
     user_message = data.get("userMessage") or data.get("prompt") or ""
 
-    api_key = data.get("apiKey") or os.environ.get("OPENAI_API_KEY")
+    api_key = data.get("apiKey") or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or os.environ.get("OPENAI_API_KEY")
 
     if not api_key:
         return jsonify(generate_local_fallback(action, file_name, doc_text, user_message))
 
-    try:
-        from openai import OpenAI  # type: ignore
-        client = OpenAI(api_key=api_key)
+    system_instruction = (
+        "You are SmartStudy AI powered by Google Gemini. Always ground your answers strictly "
+        "in the student's study material provided in the prompt. Return high-yield, clear definitions, flashcards, and quizzes."
+    )
 
-        system_instruction = (
-            "You are SmartStudy AI, an expert, encouraging study assistant. Always ground your answers strictly "
-            "in the student's study material provided in the prompt. Return high-yield, clear definitions, flashcards, and quizzes."
+    user_prompt = f"Study Material Title: {file_name}\n"
+    if doc_text:
+        user_prompt += f"Document Content Excerpt:\n\"\"\"\n{doc_text[:6000]}\n\"\"\"\n\n"
+    
+    if action == "summarize":
+        user_prompt += "Provide a clear, high-yield summary of this study material with key bullet points, core definitions, and key takeaways."
+    elif action == "flashcards":
+        user_prompt += (
+            "Generate 6-8 high-yield study flashcards based directly on key terms, concepts, and passages in this material. "
+            "STRICT RULE: Front: [Question/Statement] | Back: [Answer/Completion]. "
+            "Do NOT repeat the front text in the back. Treat all source text as factual. "
+            "Return ONLY a raw JSON array matching: [{\"front\": \"Question/Statement\", \"back\": \"Answer/Completion\", \"category\": \"Topic\"}]"
         )
-
-        user_prompt = f"Study Material Title: {file_name}\n"
-        if doc_text:
-            user_prompt += f"Document Content Excerpt:\n\"\"\"\n{doc_text[:5000]}\n\"\"\"\n\n"
-        
-        if action == "summarize":
-            user_prompt += "Provide a clear, high-yield summary of this study material with key bullet points, core definitions, and key takeaways."
-        elif action == "flashcards":
-            user_prompt += (
-                "Generate 6-8 high-yield study flashcards based directly on key terms, concepts, and passages in this material. "
-                "Return JSON matching: [{\"front\": \"Question/Term\", \"back\": \"Answer/Definition\", \"category\": \"Topic\"}]"
-            )
-        elif action == "quiz":
-            user_prompt += (
-                "Generate 5 multiple-choice quiz questions based directly on this study material. "
-                "Return JSON matching: [{\"id\": \"q1\", \"question\": \"...\", \"options\": [\"A\", \"B\", \"C\", \"D\"], \"answerIndex\": 0, \"explanation\": \"...\"}]"
-            )
-        elif action == "explain":
-            user_prompt += f"Explain the main concepts in {file_name} simply, using clear analogies and step-by-step breakdowns."
-        else:
-            user_prompt += f"User Query: {user_message}\nAnswer concisely and accurately based on the study material."
-
-        resp = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[
-                {"role": "system", "content": system_instruction},
-                {"role": "user", "content": user_prompt}
-            ],
-            temperature=0.2
+    elif action == "quiz":
+        user_prompt += (
+            "Generate 5 multiple-choice quiz questions based directly on this study material. "
+            "Return ONLY a raw JSON array matching: [{\"id\": \"q1\", \"question\": \"...\", \"options\": [\"A\", \"B\", \"C\", \"D\"], \"answerIndex\": 0, \"explanation\": \"...\"}]"
         )
+    elif action == "explain":
+        user_prompt += f"Explain the main concepts in {file_name} simply, using clear analogies and step-by-step breakdowns."
+    else:
+        user_prompt += f"User Query: {user_message}\nAnswer concisely and accurately based on the study material."
 
-        reply_content = resp.choices[0].message.content or ""
+    # Try Gemini API call first
+    reply_content = call_gemini_api(api_key, system_instruction, user_prompt)
 
-        if action in ["flashcards", "quiz"]:
-            try:
-                json_match = re.search(r'\[.*\]', reply_content, re.DOTALL)
-                if json_match:
-                    parsed_json = json.loads(json_match.group(0))
-                    return jsonify({
-                        action: parsed_json,
-                        "text": reply_content,
-                        "html": f"<pre class='text-xs overflow-auto'>{reply_content}</pre>"
-                    })
-            except Exception:
-                pass
+    # Fallback to OpenAI if api_key starts with 'sk-' and Gemini didn't answer
+    if not reply_content and api_key.startswith("sk-"):
+        try:
+            from openai import OpenAI  # type: ignore
+            client = OpenAI(api_key=api_key)
+            resp = client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[
+                    {"role": "system", "content": system_instruction},
+                    {"role": "user", "content": user_prompt}
+                ],
+                temperature=0.2
+            )
+            reply_content = resp.choices[0].message.content or ""
+        except Exception as err:
+            print(f"OpenAI fallback error: {err}")
 
-        return jsonify({
-            "text": reply_content,
-            "html": f"<div class='prose dark:prose-invert text-sm'>{reply_content}</div>"
-        })
-
-    except Exception as err:
-        print(f"OpenAI call failed ({err}), using local fallback.")
+    if not reply_content:
         return jsonify(generate_local_fallback(action, file_name, doc_text, user_message))
+
+    if action in ["flashcards", "quiz"]:
+        try:
+            json_match = re.search(r'\[.*\]', reply_content, re.DOTALL)
+            if json_match:
+                parsed_json = json.loads(json_match.group(0))
+                return jsonify({
+                    action: parsed_json,
+                    "text": reply_content,
+                    "html": f"<pre class='text-xs overflow-auto'>{reply_content}</pre>"
+                })
+        except Exception:
+            pass
+
+    return jsonify({
+        "text": reply_content,
+        "html": f"<div class='prose dark:prose-invert text-sm'>{reply_content}</div>"
+    })
 
 @app.get("/<path:filepath>")
 def serve_static(filepath: str):
