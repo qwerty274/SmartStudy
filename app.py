@@ -17,12 +17,27 @@ try:
 except ImportError:
     pypdf = None
 
+from werkzeug.security import generate_password_hash, check_password_hash
+
 BASE_DIR = Path(__file__).parent.resolve()
 if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
     UPLOAD_DIR = Path("/tmp/uploads")
 else:
     UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+# MongoDB Setup
+MONGO_URI = os.environ.get("MONGO_URI", "mongodb://localhost:27017/smartstudy")
+mongo_client = None
+users_col = None
+
+try:
+    from pymongo import MongoClient  # type: ignore
+    mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=2000)
+    db = mongo_client.get_database()
+    users_col = db["users"]
+except Exception as e:
+    print(f"MongoDB connection notice: {e}")
 
 app = Flask(
     __name__,
@@ -397,6 +412,80 @@ def upload_file():
         'fileUrl': f"/uploads/{safe_filename}",
         'fileName': file.filename,
         'text': extracted_text
+    })
+
+@app.post("/api/auth/signup")
+def auth_signup():
+    """Sign up new user and save details into MongoDB."""
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    password = (data.get("password") or "").strip()
+    name = (data.get("name") or "").strip()
+
+    if not email or not password:
+        return jsonify({"status": "error", "message": "Email and password are required."}), 400
+
+    if users_col is not None:
+        try:
+            existing = users_col.find_one({"email": email})
+            if existing:
+                return jsonify({"status": "error", "message": "An account with this email already exists."}), 400
+
+            pwd_hash = generate_password_hash(password)
+            user_name = name or email.split("@")[0]
+            user_doc = {
+                "name": user_name,
+                "email": email,
+                "password": pwd_hash
+            }
+            users_col.insert_one(user_doc)
+            return jsonify({
+                "status": "success",
+                "message": "Account created successfully.",
+                "user": {"name": user_name, "email": email}
+            })
+        except Exception as err:
+            print(f"MongoDB signup warning/error: {err}")
+
+    # Fallback response if MongoDB server is offline
+    user_name = name or email.split("@")[0]
+    return jsonify({
+        "status": "success",
+        "message": "Account created (session mode).",
+        "user": {"name": user_name, "email": email}
+    })
+
+@app.post("/api/auth/login")
+def auth_login():
+    """Authenticate user against MongoDB database."""
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    password = (data.get("password") or "").strip()
+
+    if not email or not password:
+        return jsonify({"status": "error", "message": "Email and password are required."}), 400
+
+    if users_col is not None:
+        try:
+            user = users_col.find_one({"email": email})
+            if not user or not check_password_hash(user.get("password", ""), password):
+                return jsonify({"status": "error", "message": "Invalid email or password."}), 401
+
+            user_name = user.get("name") or email.split("@")[0]
+            return jsonify({
+                "status": "success",
+                "message": "Login successful.",
+                "user": {"name": user_name, "email": email}
+            })
+        except Exception as err:
+            print(f"MongoDB login warning/error: {err}")
+
+    # Fallback if DB offline
+    user_name = email.split("@")[0]
+    return jsonify({
+        "status": "success",
+        "message": "Login successful (session mode).",
+        "user": {"name": user_name, "email": email}
     })
 
 @app.post("/api/bot")

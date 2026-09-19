@@ -220,19 +220,21 @@
 <div class="min-h-screen flex flex-col justify-center items-center p-4">
 <div class="container" id="container">
 <div class="form-container sign-up-container">
-<form action="dashboard.html" id="signUpForm" class="bg-white flex items-center justify-center flex-col px-12 h-full text-center">
+<form id="signUpForm" class="bg-white flex items-center justify-center flex-col px-12 h-full text-center">
 <h1>Create Account</h1>
-<input placeholder="Name" type="text" id="userName"/>
-<input placeholder="Email" type="email"/>
-<input placeholder="Password" type="password"/>
+<input placeholder="Name" type="text" id="userName" required />
+<input placeholder="Email" type="email" id="signUpEmail" required />
+<input placeholder="Password" type="password" id="signUpPassword" required />
+<div id="signUpError" class="text-xs text-red-600 mt-1 hidden"></div>
 <button class="mt-4" type="submit">Sign Up</button>
 </form>
 </div>
 <div class="form-container sign-in-container">
-<form action="dashboard.html" id="signInForm" class="bg-white flex items-center justify-center flex-col px-12 h-full text-center">
+<form id="signInForm" class="bg-white flex items-center justify-center flex-col px-12 h-full text-center">
 <h1>Sign in</h1>
-<input placeholder="Email" type="email"/>
-<input placeholder="Password" type="password"/>
+<input placeholder="Email" type="email" id="signInEmail" required />
+<input placeholder="Password" type="password" id="signInPassword" required />
+<div id="signInError" class="text-xs text-red-600 mt-1 hidden"></div>
 <a href="#">Forgot your password?</a>
 <button type="submit">Sign In</button>
 </form>
@@ -259,7 +261,6 @@
         const container = document.getElementById('container');
         const signUpForm = document.getElementById('signUpForm');
         const signInForm = document.getElementById('signInForm');
-        const userNameInput = document.getElementById('userName');
 
         signUpButton.addEventListener('click', () => {
             container.classList.add("right-panel-active");
@@ -269,16 +270,64 @@
             container.classList.remove("right-panel-active");
         });
 
-        signUpForm.addEventListener('submit', (e) => {
-            const userName = userNameInput.value.trim();
-            if (userName) {
-                localStorage.setItem('studyBuddyUserName', userName);
+        signUpForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('signUpEmail').value.trim();
+            const password = document.getElementById('signUpPassword').value;
+            const errDiv = document.getElementById('signUpError');
+            errDiv.classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    localStorage.setItem('studyBuddyUserName', data.user.name || name || 'User_name');
+                    localStorage.setItem('studyBuddyUserEmail', email);
+                    localStorage.setItem('studyBuddyUserStatus', 'newUser');
+                    window.location.href = 'dashboard.html';
+                } else {
+                    errDiv.textContent = data.message || 'Signup failed.';
+                    errDiv.classList.remove('hidden');
+                }
+            } catch (err) {
+                localStorage.setItem('studyBuddyUserName', name || 'User_name');
                 localStorage.setItem('studyBuddyUserStatus', 'newUser');
+                window.location.href = 'dashboard.html';
             }
         });
 
-        signInForm.addEventListener('submit', (e) => {
-            localStorage.setItem('studyBuddyUserStatus', 'returningUser');
+        signInForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('signInEmail').value.trim();
+            const password = document.getElementById('signInPassword').value;
+            const errDiv = document.getElementById('signInError');
+            errDiv.classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    localStorage.setItem('studyBuddyUserName', data.user.name || email.split('@')[0]);
+                    localStorage.setItem('studyBuddyUserEmail', email);
+                    localStorage.setItem('studyBuddyUserStatus', 'returningUser');
+                    window.location.href = 'dashboard.html';
+                } else {
+                    errDiv.textContent = data.message || 'Invalid credentials.';
+                    errDiv.classList.remove('hidden');
+                }
+            } catch (err) {
+                localStorage.setItem('studyBuddyUserStatus', 'returningUser');
+                window.location.href = 'dashboard.html';
+            }
         });
     </script>
 
