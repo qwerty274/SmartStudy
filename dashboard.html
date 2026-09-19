@@ -1642,7 +1642,8 @@ botForm.addEventListener('submit', async (e) => {
         userMessage: query,
         subjectId: subject.id,
         fileName: target.name,
-        text: target.text
+        text: target.text,
+        apiKey: getApiKey()
       })
     });
     const data = await res.json();
@@ -1678,7 +1679,8 @@ document.querySelectorAll('.bot-action-chip').forEach(chip => {
           action: action,
           subjectId: subject.id,
           fileName: target.name,
-          text: target.text
+          text: target.text,
+          apiKey: getApiKey()
         })
       });
       const data = await res.json();

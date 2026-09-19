@@ -18,8 +18,11 @@ except ImportError:
     pypdf = None
 
 BASE_DIR = Path(__file__).parent.resolve()
-UPLOAD_DIR = BASE_DIR / "uploads"
-UPLOAD_DIR.mkdir(exist_ok=True)
+if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+    UPLOAD_DIR = Path("/tmp/uploads")
+else:
+    UPLOAD_DIR = BASE_DIR / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 app = Flask(
     __name__,
@@ -308,26 +311,6 @@ def generate_local_fallback(action: str, file_name: str, doc_text: str, user_mes
             "text": f"Generated {len(quiz_items)} quiz questions from {file_name}."
         }
 
-    # Default Chat Response
-    chat_reply = f"Based on <b>{file_name}</b>:<br/><br/>" + "<br/>".join([f"• <b>{item['term']}</b>: {item['answer']}" for item in extracted_items[:5]])
-    return {
-        "text": chat_reply.replace('<br/>', '\n').replace('<b>', '').replace('</b>', ''),
-        "html": f"<div class='space-y-2 text-sm'>{chat_reply}</div>"
-    }
-
-    if action == "quiz":
-        html_quiz = "<ol class='space-y-4 list-decimal pl-5'>" + "".join([
-            f"<li class='mb-2'><b>{q['question']}</b><br/>" +
-            "<br/>".join([f"{chr(65+j)}) {opt}" for j, opt in enumerate(q['options'])]) +
-            f"<br/><i class='text-xs text-indigo-500'>Answer: {chr(65+q['answerIndex'])}</i></li>"
-            for q in quiz_items
-        ]) + "</ol>"
-        return {
-            "quiz": quiz_items,
-            "html": html_quiz,
-            "text": f"Generated {len(quiz_items)} quiz questions from {file_name}."
-        }
-
     if action == "explain":
         explanation = f"### Concept Explanation for {file_name}\n\n" + "\n\n".join([f"**{item['term']}:** {item['answer']}" for item in extracted_items[:4]])
         return {"text": explanation, "html": f"<div class='prose dark:prose-invert text-sm'>{explanation}</div>"}
@@ -385,6 +368,36 @@ def call_gemini_api(api_key: str, system_prompt: str, user_prompt: str) -> Optio
         print(f"Gemini REST API error: {err}")
 
     return None
+
+@app.post("/api/upload")
+def upload_file():
+    """Upload study material endpoint: saves file and extracts text using pypdf/pdfplumber/zlib."""
+    if 'file' not in request.files:
+        return jsonify({'status': 'error', 'message': 'No file uploaded'}), 400
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({'status': 'error', 'message': 'Empty filename'}), 400
+
+    unique_prefix = uuid.uuid4().hex[:8]
+    safe_filename = f"{unique_prefix}_{file.filename}"
+    save_path = UPLOAD_DIR / safe_filename
+    file.save(save_path)
+
+    extracted_text = ""
+    if file.filename.lower().endswith(".pdf"):
+        extracted_text = extract_text_from_pdf(save_path)
+    else:
+        try:
+            extracted_text = save_path.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            extracted_text = ""
+
+    return jsonify({
+        'status': 'success',
+        'fileUrl': f"/uploads/{safe_filename}",
+        'fileName': file.filename,
+        'text': extracted_text
+    })
 
 @app.post("/api/bot")
 def api_bot():
@@ -469,6 +482,10 @@ def api_bot():
         "text": reply_content,
         "html": f"<div class='prose dark:prose-invert text-sm'>{reply_content}</div>"
     })
+
+@app.get("/")
+def index():
+    return send_from_directory(str(BASE_DIR), "index.html")
 
 @app.get("/<path:filepath>")
 def serve_static(filepath: str):
